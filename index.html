@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3ede3">
+  <meta name="description" content="一盏自习室：一个有小人在旁边陪着你专注的个人自习网页。">
+  <title>一盏自习室 · 留一盏灯，陪你坐一会儿</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23c65f3f'/%3E%3Cpath d='M20 39c0-12 5-19 12-21 7 2 12 9 12 21H20z' fill='%23ffe8b8'/%3E%3Crect x='27' y='41' width='10' height='7' rx='2' fill='%23ffe8b8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-glow page-glow-one" aria-hidden="true"></div>
+  <div class="page-glow page-glow-two" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="一盏自习室，回到我的书桌">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M13 30.5c0-9.1 4.2-15 11-17 6.8 2 11 7.9 11 17H13Z" fill="#FFF1C9"/>
+            <path d="M24 13.5v17M17.5 24.5h13" stroke="#C65F3F" stroke-width="2.1" stroke-linecap="round" opacity=".8"/>
+            <rect x="19" y="32" width="10" height="5" rx="2" fill="#FFE4A3"/>
+            <path d="M24 8.5v2M11 13l1.6 1.6M37 13l-1.6 1.6" stroke="#FFE4A3" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>一盏自习室</strong>
+          <small>留一盏灯，陪你坐一会儿</small>
+        </span>
+      </a>
+
+      <div class="top-actions">
+        <button class="today-pill" id="todayPill" type="button" title="查看专注记录" aria-label="查看专注记录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z"/>
+            <path d="M12 7.8v4.6l3 1.8"/>
+          </svg>
+          <span>今日专注</span>
+          <strong id="todayTop">0</strong>
+          <em>分钟</em>
+        </button>
+        <button class="icon-btn" id="soundBtn" type="button" title="环境音：关" aria-label="切换环境音" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5v5h3.8l4.7 3.7V5.8L7.8 9.5H4Z"/>
+            <path class="sound-wave" d="M15.8 9.2a4.2 4.2 0 0 1 0 5.6M18.4 6.7a7.8 7.8 0 0 1 0 10.6"/>
+          </svg>
+          <span class="sound-state-dot" aria-hidden="true"></span>
+        </button>
+        <button class="icon-btn" id="fullBtn" type="button" title="全屏自习" aria-label="全屏自习">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.5 4H4v4.5M15.5 4H20v4.5M8.5 20H4v-4.5M15.5 20H20v-4.5"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" title="设置" aria-label="打开设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h9M17 7h3M4 12h2M10 12h10M4 17h7M15 17h5"/>
+            <circle cx="15" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="17" r="2"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="room-card" aria-label="雨夜书房">
+        <div class="room-stage" id="roomStage">
+          <svg id="roomSvg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="roomTitle roomDesc">
+            <title id="roomTitle">一盏书屋的雨夜自习室</title>
+            <desc id="roomDesc">一间暖色的书房，窗外下着夜雨。六位小人在各自的书桌前安静学习，你的小人也在屋里。</desc>
+          </svg>
+          <div class="room-chip" aria-hidden="true">
+            <span class="room-chip-dot"></span>
+            <span>一盏书屋 · 雨夜场</span>
+            <i></i>
+            <span id="roomPresence">7 人在座</span>
+          </div>
+          <div class="room-caption" aria-hidden="true">
+            <span class="caption-line"></span>
+            今晚的灯，为你留着
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel" id="sidePanel" aria-label="我的专注书桌">
+        <section class="panel-view" id="idleView">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>我的书桌 · MY DESK</p>
+          <h1 class="greeting" id="greetingTitle">晚上好，<span id="greetName">Destiny</span></h1>
+          <p class="lede">把手机放远一点，选个小目标，让屋里的小人陪你坐完这一轮。</p>
+
+          <form id="startForm" autocomplete="off" novalidate>
+            <div class="form-block">
+              <label class="field-label" for="taskInput">这一轮想做完什么？<span>选填</span></label>
+              <input class="task-input" id="taskInput" name="task" type="text" maxlength="32" placeholder="比如：复习高数第三章" spellcheck="false">
+              <div class="quick-tasks" aria-label="快捷任务">
+                <button type="button" data-task="背单词">背单词</button>
+                <button type="button" data-task="写作业">写作业</button>
+                <button type="button" data-task="读一章书">读一章书</button>
+                <button type="button" data-task="整理笔记">整理笔记</button>
+              </div>
+            </div>
+
+            <div class="form-block duration-block">
+              <div class="field-label" id="durationLabel">打算坐多久</div>
+              <div class="duration-options" role="radiogroup" aria-labelledby="durationLabel" id="durationOptions">
+                <button type="button" class="duration-chip is-selected" role="radio" aria-checked="true" data-minutes="25">25<span>分钟</span></button>
+                <button type="button" class="duration-chip" role="radio" aria-checked="false" data-minutes="45">45<span>分钟</span></button>
+                <button type="button" class="duration-chip" role="radio" aria-checked="false" data-minutes="60">60<span>分钟</span></button>
+                <button type="button" class="duration-chip" role="radio" aria-checked="false" data-minutes="90">90<span>分钟</span></button>
+              </div>
+            </div>
+
+            <button class="start-btn" id="startBtn" type="submit">
+              <span class="start-btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.2 5.7c0-1 1.1-1.6 1.9-1.1l9.2 6.3c.7.5.7 1.6 0 2.1l-9.2 6.3c-.8.5-1.9-.1-1.9-1.1V5.7Z"/></svg>
+              </span>
+              <span class="start-btn-text">开始专注</span>
+              <span class="start-btn-duration" id="startDuration">25 分钟</span>
+            </button>
+          </form>
+
+          <div class="mini-stats" aria-label="专注统计">
+            <div class="mini-stat">
+              <span>今日已坐</span>
+              <strong><b id="statToday">0</b><small>分钟</small></strong>
+            </div>
+            <div class="mini-stat">
+              <span>连续专注</span>
+              <strong><b id="statStreak">0</b><small>天</small></strong>
+            </div>
+            <div class="mini-stat">
+              <span>累计专注</span>
+              <strong><b id="statTotal">0</b><small>分钟</small></strong>
+            </div>
+          </div>
+
+          <div class="buddies-section">
+            <div class="buddies-head">
+              <span>身边的学伴</span>
+              <em title="由网页本地模拟的静音学伴，不是真实联网用户">本地陪伴</em>
+            </div>
+            <div class="buddy-chips" id="buddyChips"></div>
+          </div>
+        </section>
+
+        <section class="panel-view active-view" id="activeView" hidden>
+          <p class="eyebrow" id="activeEyebrow"><span class="eyebrow-dot"></span>专注时间 · FOCUS</p>
+          <h2 class="active-task" id="activeTask">专注一会儿</h2>
+
+          <div class="timer-ring" id="timerRing" role="timer" aria-live="off">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <circle class="ring-track" cx="120" cy="120" r="104"/>
+              <circle class="ring-progress" id="ringProgress" cx="120" cy="120" r="104"/>
+            </svg>
+            <div class="timer-center">
+              <span id="timerLabel">专注中</span>
+              <strong id="timerDisplay">25:00</strong>
+              <small id="timerHint">这一轮 · 25 分钟</small>
+            </div>
+          </div>
+
+          <p class="active-whisper" id="activeWhisper">屋里很安静，只有翻书声和雨声。</p>
+
+          <div class="timer-actions">
+            <button class="btn-pause" id="pauseBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+              <span id="pauseBtnText">暂停一下</span>
+            </button>
+            <button class="btn-end" id="endBtn" type="button">提前结束</button>
+          </div>
+
+          <div class="focus-foot">
+            <span class="focus-foot-dot"></span>
+            <span id="focusFootText">今天已坐 0 分钟</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="page-foot">
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2"/><rect x="4.5" y="10" width="15" height="10" rx="3"/><path d="M12 14v2.5"/></svg>
+        记录只存在这台设备的浏览器里，不上传。
+      </span>
+      <span class="made-note">一盏灯，一张书桌，一段安静的时间。</span>
+    </footer>
+  </div>
+
+  <!-- 设置 -->
+  <dialog class="modal" id="settingsDialog" aria-labelledby="settingsTitle">
+    <form class="modal-card settings-card" id="settingsForm" method="dialog" novalidate>
+      <button class="modal-close" type="button" data-close-dialog="settingsDialog" aria-label="关闭设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="eyebrow"><span class="eyebrow-dot"></span>MY LITTLE ROOM</p>
+      <h2 class="modal-title" id="settingsTitle">把书屋调成你的样子</h2>
+      <p class="modal-sub">选一个像你的小人。它会一直坐在你的书桌前。</p>
+
+      <label class="setting-label" for="nameInput">怎么称呼你</label>
+      <input class="setting-input" id="nameInput" type="text" maxlength="12" placeholder="你的名字或昵称" autocomplete="off" spellcheck="false">
+
+      <div class="setting-label">你的小人</div>
+      <div class="avatar-picker" id="avatarPicker" role="radiogroup" aria-label="选择你的小人"></div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">环境音</div>
+          <p class="setting-help">小雨声和炉火声由浏览器现场合成，不上传也不下载音频。</p>
+        </div>
+        <div class="sound-options" id="soundOptions" role="radiogroup" aria-label="环境音">
+          <label><input type="radio" name="ambient" value="off"><span>安静</span></label>
+          <label><input type="radio" name="ambient" value="rain"><span>雨夜</span></label>
+          <label><input type="radio" name="ambient" value="fire"><span>炉火</span></label>
+        </div>
+      </div>
+
+      <label class="volume-row" for="volumeRange">
+        <span>环境音音量</span>
+        <input id="volumeRange" type="range" min="0" max="100" step="1" value="45">
+        <output id="volumeOutput">45%</output>
+      </label>
+
+      <div class="settings-bottom">
+        <button class="reset-link" id="resetDataBtn" type="button">清空我的全部记录</button>
+        <button class="btn-save" type="submit">保存，回到书桌</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 提前结束确认 -->
+  <dialog class="modal" id="endDialog" aria-labelledby="endTitle">
+    <div class="modal-card confirm-card">
+      <div class="confirm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5M12 16.5v.2"/><path d="M10.2 4.8 3 17.2A1.8 1.8 0 0 0 4.6 20h14.8a1.8 1.8 0 0 0 1.6-2.8L13.8 4.8a2.1 2.1 0 0 0-3.6 0Z"/></svg>
+      </div>
+      <h2 class="modal-title" id="endTitle">要提前结束这一轮吗？</h2>
+      <p class="modal-sub" id="endDescription">已经坐实的时间会留在今天，只是这一轮不算完整坐满。</p>
+      <div class="confirm-actions">
+        <button class="btn-outline-wide" id="keepGoingBtn" type="button">再坐一会儿</button>
+        <button class="btn-danger-wide" id="confirmEndBtn" type="button">结束并记下</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 完成一轮 -->
+  <dialog class="modal celebrate-dialog" id="celebrateDialog" aria-labelledby="celebrateTitle">
+    <div class="modal-card celebrate-card">
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+      <div class="celebrate-badge" aria-hidden="true">
+        <svg viewBox="0 0 96 96" fill="none">
+          <circle cx="48" cy="48" r="39" fill="#FFF3D1"/>
+          <circle cx="48" cy="48" r="39" stroke="#E8C37B" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+          <path d="M48 68V45" stroke="#417965" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M48 51c-13 0-19-7-20-16 14-1 20 5 20 16Z" fill="#72A38E"/>
+          <path d="M48 45c1-12 7-18 20-18 0 12-7 19-20 18Z" fill="#4D8B75"/>
+          <path d="M36 69c6 4 18 4 24 0" stroke="#D68A4F" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="eyebrow centered"><span class="eyebrow-dot"></span>ROUND COMPLETE</p>
+      <h2 class="celebrate-title" id="celebrateTitle">这一轮，稳稳坐满啦。</h2>
+      <p class="celebrate-sub" id="celebrateSub">25 分钟，实打实地留在了今天。</p>
+      <div class="celebrate-task" id="celebrateTask">专注一会儿</div>
+      <div class="celebrate-today" id="celebrateToday">今天已经坐了 25 分钟</div>
+      <div class="celebrate-actions">
+        <button class="btn-rest" id="restBtn" type="button">
+          <span>歇 5 分钟</span>
+          <small>让眼睛看看远处</small>
+        </button>
+        <button class="btn-again" id="againBtn" type="button">
+          <span>再坐一轮</span>
+          <small id="againSub">同样的 25 分钟</small>
+        </button>
+      </div>
+      <button class="later-link" id="laterBtn" type="button">先到这里，收起这一轮</button>
+    </div>
+  </dialog>
+
+  <!-- 专注足迹 -->
+  <dialog class="modal" id="historyDialog" aria-labelledby="historyTitle">
+    <div class="modal-card history-card">
+      <button class="modal-close" type="button" data-close-dialog="historyDialog" aria-label="关闭专注记录">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="eyebrow"><span class="eyebrow-dot"></span>MY LITTLE FOOTPRINTS</p>
+      <h2 class="modal-title" id="historyTitle">坐过的每一会儿，都算数。</h2>
+      <p class="modal-sub">不用和别人比，只看看今天的自己走了多远。</p>
+      <div class="history-summary">
+        <div><span>累计专注</span><strong id="historyTotal">0<small>分钟</small></strong></div>
+        <div><span>完整坐满</span><strong id="historyRounds">0<small>轮</small></strong></div>
+        <div><span>最长连续</span><strong id="historyBestStreak">0<small>天</small></strong></div>
+      </div>
+      <section class="week-section">
+        <div class="section-heading"><span>最近七天</span><em id="weekRangeLabel"></em></div>
+        <div class="week-chart" id="weekChart" aria-label="最近七天专注时长"></div>
+      </section>
+      <section class="recent-section">
+        <div class="section-heading"><span>最近的专注</span><em>最新在前</em></div>
+        <div class="recent-list" id="recentList"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <div class="toast-root" id="toastRoot" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="art.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

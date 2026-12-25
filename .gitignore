@@ -1,0 +1,10 @@
+# 本地压缩包与系统临时文件
+*.zip
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+
+# 若以后在本目录做 Node 工具开发
+node_modules/
+npm-debug.log*
