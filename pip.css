@@ -1,0 +1,225 @@
+/* 一盏自习室 · 桌面小卡（Document Picture-in-Picture）
+ * 这张卡片在一个独立的、始终置顶的小窗口里显示。
+ */
+:root {
+  color-scheme: light;
+  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --sans: "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { background: #f3ede3; font-family: var(--sans); color: #2f2925; -webkit-font-smoothing: antialiased; }
+button { font-family: inherit; }
+button:focus-visible { outline: 3px solid rgba(197, 94, 62, .34); outline-offset: 2px; }
+
+.pip-card {
+  --tone: #c55e3e;
+  --tone-soft: #fbe7db;
+  --tone-deep: #a64a2e;
+  --tone-glow: rgba(197, 94, 62, .25);
+  --action: #d87754;
+  --action-deep: #b54c30;
+  --art-bg: #f8ead5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  padding: 11px 14px 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(210px 150px at 0% 0%, rgba(255, 238, 215, .92), transparent 72%),
+    radial-gradient(240px 180px at 100% 110%, rgba(240, 202, 167, .34), transparent 72%),
+    #fffaf1;
+  border: 1px solid #ebdecc;
+  border-radius: 16px;
+  isolation: isolate;
+}
+.pip-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -42px;
+  right: 54px;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 1px dashed rgba(192, 143, 103, .2);
+  pointer-events: none;
+}
+.pip-card[data-mode="paused"] {
+  --tone: #82766b;
+  --tone-soft: #eee9e2;
+  --tone-deep: #6c6158;
+  --tone-glow: rgba(118, 106, 94, .18);
+  --art-bg: #eee5d8;
+  background:
+    radial-gradient(210px 150px at 0% 0%, rgba(245, 235, 222, .92), transparent 72%),
+    #fbf7f0;
+}
+.pip-card[data-mode="break"] {
+  --tone: #3e836d;
+  --tone-soft: #e3f0e8;
+  --tone-deep: #2d6e59;
+  --tone-glow: rgba(62, 131, 109, .24);
+  --action: #52927b;
+  --action-deep: #34715d;
+  --art-bg: #e7f0e5;
+  background:
+    radial-gradient(210px 150px at 0% 0%, rgba(219, 239, 226, .92), transparent 72%),
+    radial-gradient(240px 180px at 100% 110%, rgba(155, 196, 172, .28), transparent 72%),
+    #f9fcf5;
+}
+.pip-card[data-mode="done"] {
+  --tone: #b15a33;
+  --tone-soft: #fff0d9;
+  --art-bg: #ffefd0;
+  background:
+    radial-gradient(220px 160px at 0% 0%, rgba(255, 231, 185, .95), transparent 72%),
+    radial-gradient(240px 180px at 100% 110%, rgba(243, 188, 136, .38), transparent 72%),
+    #fff9eb;
+}
+
+.pip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  min-height: 18px;
+  line-height: 1;
+}
+.pip-brand { display: inline-flex; align-items: center; gap: 6px; color: #786a5c; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; white-space: nowrap; }
+.pip-brand i { width: 6px; height: 6px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 0 3px var(--tone-glow); }
+.pip-brand em { margin-left: 2px; color: #a19383; font-size: 9.5px; font-weight: 500; font-style: normal; letter-spacing: .1em; }
+.pip-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 21px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 999px;
+  background: #f2e9db;
+  color: #8e7f70;
+  font-size: 9.5px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+.pip-close:hover { background: #f8e1d2; color: #a64a2e; }
+
+.pip-main { display: flex; align-items: center; gap: 13px; flex: 1 1 auto; min-height: 0; margin-top: 1px; }
+.pip-art {
+  flex: 0 0 123px;
+  width: 123px;
+  height: 135px;
+  overflow: hidden;
+  border: 1px solid rgba(220, 191, 154, .72);
+  border-radius: 24px;
+  background:
+    radial-gradient(92px 76px at 52% 38%, rgba(255, 244, 213, .95), transparent 80%),
+    var(--art-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 242, .8), 0 8px 18px -14px rgba(112, 72, 42, .42);
+  transition: background .3s ease;
+}
+.pip-art svg { display: block; width: 100%; height: 100%; }
+.pip-art .self-bubble,
+.pip-art .nameplate,
+.pip-art .seat-hit { display: none; }
+.pip-art .seat .person { transform-box: fill-box; transform-origin: 50% 100%; animation: pipBreathe 5.2s ease-in-out infinite; }
+.pip-art .seat .eye { transform-box: fill-box; transform-origin: center; animation: pipBlink 6.8s ease-in-out infinite; }
+.pip-art .seat .writing-hand { transform-box: fill-box; transform-origin: 92% 8%; }
+.pip-art .seat[data-state="focus"] .writing-hand:not(.is-still) { animation: pipWrite 1.15s ease-in-out infinite; }
+.pip-art .seat[data-state="break"] .eye { animation: none; transform: scaleY(.12); }
+.pip-art .seat[data-state="break"] .person { animation: none; transform: rotate(-1.8deg); }
+.pip-art .seat[data-state="paused"] .eye { animation: none; }
+.pip-art .steam { fill: none; stroke: #FFF1DC; stroke-width: 1.6; stroke-linecap: round; opacity: .62; animation: pipSteam 3.1s ease-in-out infinite; }
+.pip-art .steam-two { animation-delay: -1.45s; }
+.pip-card[data-mode="paused"] .pip-art { filter: saturate(.72); }
+
+.pip-info { flex: 1 1 auto; min-width: 0; padding-right: 2px; }
+.pip-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 8px 3px 7px;
+  border-radius: 999px;
+  background: var(--tone-soft);
+  color: var(--tone-deep);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: .035em;
+  white-space: nowrap;
+  transition: background .25s ease, color .25s ease;
+}
+.pip-status-dot { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: currentColor; }
+.pip-time {
+  margin-top: 2px;
+  color: #2e2824;
+  font-family: var(--serif);
+  font-size: 47px;
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: .005em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: opacity .25s ease;
+}
+.pip-card[data-mode="paused"] .pip-time { opacity: .5; }
+.pip-task {
+  margin-top: 1px;
+  overflow: hidden;
+  color: #685b4f;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pip-progress { height: 4px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: #efe3d2; }
+.pip-card[data-mode="break"] .pip-progress { background: #dce9e1; }
+.pip-card[data-mode="paused"] .pip-progress { background: #e9e1d7; }
+.pip-progress i { display: block; width: 0%; height: 100%; border-radius: inherit; background: var(--tone); transition: width .34s linear, background .25s ease; }
+
+.pip-actions { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; margin-top: 8px; }
+.pip-btn {
+  height: 35px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .025em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .18s ease, filter .18s ease, background .18s ease, border-color .18s ease;
+}
+.pip-btn:hover { transform: translateY(-1px); }
+.pip-btn:active { transform: translateY(0); }
+.pip-btn-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: linear-gradient(135deg, var(--action), var(--action-deep));
+  color: #fffdf7;
+  box-shadow: 0 9px 16px -10px var(--tone-glow), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.pip-btn-main:hover { filter: brightness(1.04); }
+.pip-btn-main svg { width: 11px; height: 11px; flex: 0 0 auto; }
+.pip-btn-ghost { flex: 0 0 auto; border: 1px solid #e5d6c3; background: rgba(255, 252, 245, .72); color: #806f60; font-weight: 600; }
+.pip-btn-ghost:hover { border-color: #d9bca2; background: #fff7eb; color: #8f4a31; }
+
+@keyframes pipBreathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-1.2px) scaleY(1.008); } }
+@keyframes pipBlink { 0%, 92%, 100% { transform: scaleY(1); } 95%, 97% { transform: scaleY(.1); } }
+@keyframes pipWrite { 0%, 100% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(-3.4deg) translateY(-1.3px); } }
+@keyframes pipSteam { 0% { transform: translateY(5px); opacity: 0; } 28% { opacity: .65; } 100% { transform: translateY(-12px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition-duration: .001ms !important; }
+}

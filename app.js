@@ -42,6 +42,7 @@
     buddyChips: $('#buddyChips'),
     roomPresence: $('#roomPresence'),
     soundBtn: $('#soundBtn'),
+    pipBtn: $('#pipBtn'),
     fullBtn: $('#fullBtn'),
     settingsBtn: $('#settingsBtn'),
     todayPill: $('#todayPill'),
@@ -192,6 +193,8 @@
   }
 
   let state = loadState();
+  let pip = null;
+  let lastDone = null;
 
   /* ---------- 本地学伴（仅用于画面氛围，不是真实联网用户） ---------- */
   let companions = [];
@@ -626,6 +629,7 @@
     renderSeats();
     if (state.active) renderActive();
     else showIdle();
+    updatePip(Date.now());
   }
 
   /* ---------- 提示 ---------- */
@@ -658,6 +662,8 @@
     const task = String(taskRaw || '').trim().slice(0, 32) || '专注一会儿';
     const mins = MINUTE_OPTIONS.includes(Number(minutes)) ? Number(minutes) : 25;
     const now = Date.now();
+    closeDialogs();
+    lastDone = null;
     ensureAudioForGesture();
     state.active = {
       kind: 'focus', task, plannedSec: mins * 60,
@@ -673,6 +679,7 @@
   function startBreak(minutes) {
     const now = Date.now();
     const mins = minutes || 5;
+    lastDone = null;
     ensureAudioForGesture();
     state.active = {
       kind: 'break', task: '休息一下', plannedSec: mins * 60,
@@ -728,6 +735,7 @@
     closeDialogs();
     if (sec >= 1) recordFocus(active, now, sec, false);
     state.active = null;
+    lastDone = null;
     releaseWakeLock();
     saveState();
     renderState();
@@ -738,6 +746,7 @@
     if (!state.active || state.active.kind !== 'break') return;
     closeDialogs();
     state.active = null;
+    lastDone = null;
     releaseWakeLock();
     saveState();
     renderState();
@@ -777,6 +786,7 @@
   function completeFocus(active, endedAt) {
     const session = recordFocus(active, endedAt, active.plannedSec, true);
     state.active = null;
+    lastDone = { at: Date.now(), task: session.task, minutes: Math.round(session.plannedSec / 60) };
     releaseWakeLock();
     saveState();
     renderState();
@@ -792,6 +802,225 @@
     renderState();
     Sound.chime('break');
     showToast('休息结束啦。雨还在下，我们再坐一会儿？', 3600);
+  }
+
+  /* ---------- 桌面小卡：始终置顶的 Document Picture-in-Picture ---------- */
+  function hasDocumentPip() {
+    return !!(window.documentPictureInPicture && typeof window.documentPictureInPicture.requestWindow === 'function');
+  }
+
+  function syncPipButton() {
+    if (!els.pipBtn) return;
+    const open = !!(pip && pip.win && !pip.win.closed);
+    els.pipBtn.classList.toggle('is-open', open);
+    els.pipBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    if (!hasDocumentPip()) {
+      els.pipBtn.title = '桌面小卡需要电脑版 Chrome / Edge（点击看说明）';
+    } else {
+      els.pipBtn.title = open ? '桌面小卡已打开，点击把焦点给它' : '打开桌面小卡（置顶浮窗）';
+    }
+  }
+
+  function pipIcon(kind) {
+    if (kind === 'pause') {
+      return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
+    }
+    if (kind === 'check') {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 5.7c0-1 1.1-1.6 1.9-1.1l9.2 6.3c.7.5.7 1.6 0 2.1l-9.2 6.3c-.8.5-1.9-.1-1.9-1.1V5.7Z"/></svg>';
+  }
+
+  function pipArtMarkup(artState) {
+    const seat = { id: 'pip', cx: 120, top: 4, row: 'pip' };
+    const who = {
+      kind: 'self', name: state.profile.name, look: state.profile.avatar,
+      state: artState, prop: 'book', bubble: '专注中'
+    };
+    return `<svg viewBox="0 0 240 256" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2B282"/><stop offset="1" stop-color="#C68B60"/></linearGradient>
+        <linearGradient id="deskFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B97752"/><stop offset="1" stop-color="#9D6042"/></linearGradient>
+        <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+      </defs>
+      ${Art.seatMarkup(seat, who, true)}
+    </svg>`;
+  }
+
+  function updatePip(now) {
+    if (!pip || !pip.win || pip.win.closed) return;
+    const els = pip.els;
+    const active = state.active;
+    const doneFresh = !active && lastDone && now - lastDone.at < 7000;
+    let mode;
+    let status;
+    let time;
+    let task;
+    let progress;
+    let primary;
+    let icon;
+    let artState;
+
+    if (!active && doneFresh) {
+      mode = 'done';
+      status = '这一轮坐满啦';
+      time = formatClock(lastDone.minutes * 60);
+      task = lastDone.task;
+      progress = 1;
+      primary = '再坐一轮';
+      icon = 'play';
+      artState = 'ready';
+    } else if (!active) {
+      const minutes = state.draft.minutes;
+      mode = 'ready';
+      status = '在位 · 等你开始';
+      time = formatClock(minutes * 60);
+      task = state.draft.task.trim() || '专注一会儿';
+      progress = 0;
+      primary = `开始 ${minutes} 分钟`;
+      icon = 'play';
+      artState = 'ready';
+    } else {
+      const plannedMs = active.plannedSec * 1000;
+      const elapsedMs = activeElapsedMs(active, now);
+      const left = Math.max(0, plannedMs - elapsedMs);
+      progress = clamp(elapsedMs / plannedMs, 0, 1);
+      time = formatClock(left / 1000);
+      if (active.kind === 'break') {
+        mode = 'break';
+        status = '歇一会儿';
+        task = '喝口水，看看窗外。';
+        primary = '回到书桌';
+        icon = 'check';
+        artState = 'break';
+      } else if (active.status === 'paused') {
+        mode = 'paused';
+        status = '已暂停';
+        task = active.task;
+        primary = '继续这一轮';
+        icon = 'play';
+        artState = 'paused';
+      } else {
+        mode = 'focus';
+        status = '专注中';
+        task = active.task;
+        primary = '暂停一下';
+        icon = 'pause';
+        artState = 'focus';
+      }
+    }
+
+    if (els.card.dataset.mode !== mode) els.card.dataset.mode = mode;
+    if (els.status.textContent !== status) els.status.textContent = status;
+    if (els.time.textContent !== time) els.time.textContent = time;
+    if (els.task.textContent !== task) els.task.textContent = task;
+    const width = `${Math.round(progress * 1000) / 10}%`;
+    if (els.progress.style.width !== width) els.progress.style.width = width;
+    els.card.setAttribute('aria-label', `一盏自习室桌面小卡：${status}，${time}。${task}`);
+
+    const artSig = `${state.profile.avatar}|${state.profile.name}|${artState}`;
+    if (pip.artSig !== artSig) {
+      els.art.innerHTML = pipArtMarkup(artState);
+      pip.artSig = artSig;
+    }
+    const primarySig = `${icon}|${primary}`;
+    if (pip.primarySig !== primarySig) {
+      els.primary.innerHTML = `${pipIcon(icon)}<span>${escapeHtml(primary)}</span>`;
+      pip.primarySig = primarySig;
+    }
+  }
+
+  function handlePipPrimary() {
+    const now = Date.now();
+    if (!state.active && lastDone && now - lastDone.at < 7000) {
+      const finished = lastDone;
+      startFocus(finished.task, finished.minutes);
+      return;
+    }
+    const active = state.active;
+    if (!active) {
+      closeDialogs();
+      startFocus(state.draft.task, state.draft.minutes);
+      return;
+    }
+    if (active.kind === 'break') {
+      finishBreakEarly();
+      return;
+    }
+    pauseOrResume();
+  }
+
+  async function openPip() {
+    if (!hasDocumentPip()) {
+      showToast('桌面小卡需要电脑版 Chrome / Edge；手机或 Firefox 暂时用不了。');
+      return;
+    }
+    const dpip = window.documentPictureInPicture;
+    const existing = dpip.window;
+    if (existing && !existing.closed) {
+      existing.focus();
+      return;
+    }
+    if (pip && pip.win && !pip.win.closed) {
+      pip.win.focus();
+      return;
+    }
+    try {
+      const win = await dpip.requestWindow({ width: 380, height: 256 });
+      const doc = win.document;
+      doc.documentElement.lang = 'zh-CN';
+      doc.title = '一盏自习室 · 桌面小卡';
+      const link = doc.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = new URL('pip.css', window.location.href).href;
+      doc.head.appendChild(link);
+      doc.body.innerHTML = `<main class="pip-card" id="pipCard" data-mode="ready">
+        <div class="pip-top">
+          <span class="pip-brand"><i></i>一盏书屋<em>桌面小卡</em></span>
+          <button class="pip-close" id="pipClose" type="button" aria-label="收起桌面小卡"><span>收起</span> ×</button>
+        </div>
+        <div class="pip-main">
+          <div class="pip-art" id="pipArt" aria-hidden="true"></div>
+          <section class="pip-info">
+            <div class="pip-status"><span class="pip-status-dot"></span><span id="pipStatus">在位 · 等你开始</span></div>
+            <div class="pip-time" id="pipTime">25:00</div>
+            <div class="pip-task" id="pipTask">专注一会儿</div>
+            <div class="pip-progress" aria-hidden="true"><i id="pipProgress"></i></div>
+          </section>
+        </div>
+        <div class="pip-actions">
+          <button class="pip-btn pip-btn-main" id="pipPrimary" type="button"></button>
+          <button class="pip-btn pip-btn-ghost" id="pipHome" type="button">回书屋</button>
+        </div>
+      </main>`;
+      pip = {
+        win, doc, artSig: '', primarySig: '',
+        els: {
+          card: doc.getElementById('pipCard'),
+          art: doc.getElementById('pipArt'),
+          status: doc.getElementById('pipStatus'),
+          time: doc.getElementById('pipTime'),
+          task: doc.getElementById('pipTask'),
+          progress: doc.getElementById('pipProgress'),
+          primary: doc.getElementById('pipPrimary')
+        }
+      };
+      doc.getElementById('pipPrimary').addEventListener('click', handlePipPrimary);
+      doc.getElementById('pipHome').addEventListener('click', () => window.focus());
+      doc.getElementById('pipClose').addEventListener('click', () => win.close());
+      win.addEventListener('pagehide', () => {
+        if (pip && pip.win === win) {
+          pip = null;
+          syncPipButton();
+        }
+      }, { once: true });
+      syncPipButton();
+      updatePip(Date.now());
+    } catch (error) {
+      console.warn('桌面小卡没有打开', error);
+      if (error && error.name === 'NotAllowedError') showToast('桌面小卡需要直接点按钮叫出来，再轻轻点一次试试。');
+      else showToast('桌面小卡要先通过 启动自习室.cmd 打开网页，并用电脑版 Chrome / Edge。');
+    }
   }
 
   /* ---------- 每秒更新 ---------- */
@@ -840,7 +1069,10 @@
     }
     updateCompanions(now);
     const active = state.active;
-    if (!active) return;
+    if (!active) {
+      updatePip(now);
+      return;
+    }
     const elapsedMs = activeElapsedMs(active, now);
     const plannedMs = active.plannedSec * 1000;
     if (active.status === 'running' && elapsedMs >= plannedMs) {
@@ -853,6 +1085,7 @@
       return;
     }
     updateActiveUI(elapsedMs);
+    updatePip(now);
   }
 
   /* ---------- 设置 ---------- */
@@ -911,6 +1144,7 @@
     const keepName = state.profile.name;
     state = defaultState();
     state.profile.name = keepName || 'Destiny';
+    lastDone = null;
     Sound.stop();
     releaseWakeLock();
     closeDialogs();
@@ -1176,6 +1410,7 @@
       saveState();
       syncSoundButton();
     });
+    els.pipBtn.addEventListener('click', openPip);
     els.fullBtn.addEventListener('click', () => {
       if (!document.fullscreenEnabled) {
         showToast('这个浏览器不支持网页全屏，可以用浏览器的全屏阅读模式。');
@@ -1243,6 +1478,7 @@
     els.seatsLayer = document.getElementById('seatsLayer');
     bindEvents();
     syncSoundButton();
+    syncPipButton();
     renderState();
     tick();
     window.setInterval(tick, 250);
