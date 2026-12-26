@@ -1119,8 +1119,6 @@
       if (!response.ok) throw new Error(`phone info HTTP ${response.status}`);
       const info = await response.json();
       if (seq !== phoneRequestSeq || !els.phoneDialog.open) return;
-      const host = window.location.hostname;
-      const isLocal = host === '127.0.0.1' || host === 'localhost' || host === '::1' || host === '[::1]';
 
       if (!info.lanMode) {
         showPhoneNotice(
@@ -1128,16 +1126,6 @@
           '手机通道还没打开',
           '你现在用的是<b>电脑专用模式</b>，只监听 127.0.0.1，所以手机还进不来。<br>请关掉电脑上的自习室窗口，双击 <code>启动手机访问.cmd</code> 重新打开；再点这里的「手机访问」，地址和二维码就会出现。',
           '现在还只有电脑能打开。先把启动方式换成「启动手机访问.cmd」，手机入口就会亮起来。'
-        );
-        return;
-      }
-
-      if (!isLocal) {
-        showPhoneNotice(
-          'ok',
-          '你已经通过局域网打开啦',
-          '当前页面就是手机可以访问的版本，直接开始自习就好。<br>如果这是在手机上：iPhone Safari 点「分享 → 添加到主屏幕」；Android Chrome 点菜单 →「添加到主屏幕」，以后点图标就能进来。',
-          '你现在已经通过局域网地址进入书屋，可以直接开始。'
         );
         return;
       }
