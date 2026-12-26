@@ -82,6 +82,10 @@
     phoneQr: $('#phoneQr'),
     phoneUrl: $('#phoneUrl'),
     phoneNetworkLabel: $('#phoneNetworkLabel'),
+    phoneNetworkNote1: $('#phoneNetworkNote1'),
+    phoneNetworkNote2: $('#phoneNetworkNote2'),
+    phoneReadyBadgeText: $('#phoneReadyBadgeText'),
+    phoneReadyTip: $('#phoneReadyTip'),
     phoneOther: $('#phoneOther'),
     copyPhoneUrl: $('#copyPhoneUrl'),
     phoneNotice: $('#phoneNotice'),
@@ -1041,6 +1045,12 @@
   let phoneAddresses = [];
   let phoneSelectedIndex = 0;
   let phoneRequestSeq = 0;
+  const PHONE_SUB_LOCAL = '手机和电脑连上同一个 Wi‑Fi 或热点，扫一扫就能在手机浏览器里继续自习。';
+  const PHONE_SUB_ONLINE = '用手机扫一扫或复制下面的网址，就能随时打开这间书屋，不用开着电脑。';
+  const PHONE_TIP_LOCAL = '电脑要保持开机、不休眠，并让启动窗口开着。手机上的专注记录保存在手机自己的浏览器里。';
+  const PHONE_TIP_ONLINE = '这是公开的在线地址，手机用流量或任何 Wi‑Fi 都能打开。专注记录仍然只保存在各自浏览器里，不会上传。';
+  const PHONE_FOOTNOTE_LOCAL = '<strong>打不开？</strong>先确认手机和电脑在同一个 Wi‑Fi；校园网常会隔离设备，把电脑改连<em>手机开的热点</em>，再重新双击一次 <code>启动手机访问.cmd</code>，回到这里会显示新地址。';
+  const PHONE_FOOTNOTE_ONLINE = '<strong>更像 App：</strong>在手机浏览器菜单里选「添加到主屏幕」，以后点图标就能直接进入书屋。手机和电脑的专注记录各自保存在自己的浏览器里，不云同步。';
 
   function resetPhoneCopyButton() {
     els.copyPhoneUrl.classList.remove('is-copied');
@@ -1059,6 +1069,11 @@
     resetPhoneCopyButton();
     phoneAddresses = [];
     phoneSelectedIndex = 0;
+    els.phoneNetworkNote1.textContent = '同一 Wi‑Fi / 热点';
+    els.phoneNetworkNote2.textContent = '手机独立记录';
+    els.phoneReadyBadgeText.textContent = '手机通道已开启';
+    els.phoneReadyTip.textContent = PHONE_TIP_LOCAL;
+    els.phoneFootnote.innerHTML = PHONE_FOOTNOTE_LOCAL;
   }
 
   function showPhoneNotice(tone, title, html, sub) {
@@ -1093,7 +1108,8 @@
     const item = phoneAddresses[index];
     if (!item) return;
     phoneSelectedIndex = index;
-    els.phoneUrl.textContent = item.url;
+    // wbr 只提供换行机会，不会进入 textContent / 剪贴板内容
+    els.phoneUrl.innerHTML = escapeHtml(item.url).replace(/([\/_-])/g, '$1<wbr>');
     els.phoneUrl.title = item.url;
     els.phoneNetworkLabel.textContent = item.name || '局域网';
     resetPhoneCopyButton();
@@ -1111,9 +1127,34 @@
 
   async function openPhoneDialog() {
     const seq = ++phoneRequestSeq;
-    els.phoneSub.textContent = '手机和电脑连上同一个 Wi‑Fi 或热点，扫一扫就能在手机浏览器里继续自习。';
+    els.phoneSub.textContent = PHONE_SUB_LOCAL;
     showPhoneLoading();
     openDialog(els.phoneDialog);
+    const localNames = ['127.0.0.1', 'localhost', '::1', '[::1]'];
+    const isOnlineHosted = window.location.protocol === 'https:' && !localNames.includes(window.location.hostname);
+    if (isOnlineHosted) {
+      // 已经发布到 GitHub Pages 等 HTTPS 静态托管：手机不需要连同一 Wi-Fi，直接分享当前公网地址
+      phoneAddresses = [{
+        name: '在线书屋',
+        address: window.location.hostname,
+        url: new URL('./', window.location.href).href
+      }];
+      phoneSelectedIndex = 0;
+      els.phoneSub.textContent = PHONE_SUB_ONLINE;
+      els.phoneLoading.hidden = true;
+      els.phoneNotice.hidden = true;
+      els.phoneReady.hidden = false;
+      els.phoneFootnote.hidden = false;
+      els.phoneReadyBadgeText.textContent = '在线书屋已就绪';
+      els.phoneNetworkNote1.textContent = '无需开着电脑';
+      els.phoneNetworkNote2.textContent = '手机独立记录';
+      els.phoneReadyTip.textContent = PHONE_TIP_ONLINE;
+      els.phoneFootnote.innerHTML = PHONE_FOOTNOTE_ONLINE;
+      els.phoneOther.hidden = true;
+      els.phoneOther.innerHTML = '';
+      selectPhoneAddress(0);
+      return;
+    }
     try {
       const response = await fetch(new URL('__phone-info', window.location.href).href, { cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error(`phone info HTTP ${response.status}`);
