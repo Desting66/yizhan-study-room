@@ -55,6 +55,15 @@
           </svg>
           <span>桌面小卡</span>
         </button>
+        <button class="phone-btn-top" id="phoneBtn" type="button" title="手机访问：显示地址和二维码" aria-label="手机访问，显示地址和二维码" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6.2" y="2.4" width="11.6" height="19.2" rx="3.1"/>
+            <path d="M8.4 8.4c2.1-2.1 5.1-2.1 7.2 0M10.2 11c1.1-1.1 2.5-1.1 3.6 0"/>
+            <circle cx="12" cy="13.6" r="1.1" fill="currentColor" stroke="none"/>
+            <path d="M10.6 18.7h2.8"/>
+          </svg>
+          <span>手机访问</span>
+        </button>
         <button class="icon-btn" id="fullBtn" type="button" title="全屏自习" aria-label="全屏自习">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8.5 4H4v4.5M15.5 4H20v4.5M8.5 20H4v-4.5M15.5 20H20v-4.5"/>
@@ -307,8 +316,58 @@
     </div>
   </dialog>
 
+  <!-- 手机访问 -->
+  <dialog class="modal phone-dialog" id="phoneDialog" aria-labelledby="phoneTitle">
+    <div class="modal-card phone-card">
+      <button class="modal-close" type="button" data-close-dialog="phoneDialog" aria-label="关闭手机访问">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="eyebrow"><span class="eyebrow-dot"></span>PHONE ACCESS · 手机访问</p>
+      <h2 class="modal-title" id="phoneTitle">把书屋装进口袋里</h2>
+      <p class="modal-sub" id="phoneSub">手机和电脑连上同一个 Wi‑Fi 或热点，扫一扫就能在手机浏览器里继续自习。</p>
+
+      <div class="phone-loading" id="phoneLoading">
+        <span class="phone-spinner" aria-hidden="true"></span>
+        <span>正在找手机入口…</span>
+      </div>
+
+      <div class="phone-ready" id="phoneReady" hidden>
+        <div class="phone-qr-col">
+          <div class="phone-qr" id="phoneQr" aria-label="手机访问二维码"></div>
+          <span class="phone-qr-caption">手机相机 / 浏览器扫一扫</span>
+        </div>
+        <div class="phone-info-col">
+          <span class="phone-ready-badge"><i></i>手机通道已开启</span>
+          <div class="phone-address-label">在手机浏览器地址栏输入</div>
+          <div class="phone-url-box">
+            <code id="phoneUrl"></code>
+            <button class="copy-phone-btn" id="copyPhoneUrl" type="button">复制地址</button>
+          </div>
+          <div class="phone-network-row"><span id="phoneNetworkLabel">WLAN</span><span>同一 Wi‑Fi / 热点</span><span>·</span><span>手机独立记录</span></div>
+          <p class="phone-ready-tip">电脑要保持开机、不休眠，并让启动窗口开着。手机上的专注记录保存在手机自己的浏览器里。</p>
+          <div class="phone-other" id="phoneOther" hidden></div>
+        </div>
+      </div>
+
+      <div class="phone-notice" id="phoneNotice" hidden>
+        <div class="phone-notice-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.2" y="2.4" width="11.6" height="19.2" rx="3.1"/><path d="M9.6 9.5 14.4 14.3M14.4 9.5l-4.8 4.8M10.6 18.7h2.8"/></svg>
+        </div>
+        <div class="phone-notice-copy">
+          <strong id="phoneNoticeTitle">手机通道还没打开</strong>
+          <p id="phoneNoticeText"></p>
+        </div>
+      </div>
+
+      <div class="phone-footnote" id="phoneFootnote">
+        <strong>打不开？</strong>先确认手机和电脑在同一个 Wi‑Fi；校园网常会隔离设备，把电脑改连<em>手机开的热点</em>，再重新双击一次 <code>启动手机访问.cmd</code>，回到这里会显示新地址。
+      </div>
+    </div>
+  </dialog>
+
   <div class="toast-root" id="toastRoot" role="status" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="vendor/qrcode-generator.js"></script>
   <script src="art.js"></script>
   <script src="app.js"></script>
 </body>

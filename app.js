@@ -43,6 +43,7 @@
     roomPresence: $('#roomPresence'),
     soundBtn: $('#soundBtn'),
     pipBtn: $('#pipBtn'),
+    phoneBtn: $('#phoneBtn'),
     fullBtn: $('#fullBtn'),
     settingsBtn: $('#settingsBtn'),
     todayPill: $('#todayPill'),
@@ -73,7 +74,20 @@
     historyBestStreak: $('#historyBestStreak'),
     weekRangeLabel: $('#weekRangeLabel'),
     weekChart: $('#weekChart'),
-    recentList: $('#recentList')
+    recentList: $('#recentList'),
+    phoneDialog: $('#phoneDialog'),
+    phoneSub: $('#phoneSub'),
+    phoneLoading: $('#phoneLoading'),
+    phoneReady: $('#phoneReady'),
+    phoneQr: $('#phoneQr'),
+    phoneUrl: $('#phoneUrl'),
+    phoneNetworkLabel: $('#phoneNetworkLabel'),
+    phoneOther: $('#phoneOther'),
+    copyPhoneUrl: $('#copyPhoneUrl'),
+    phoneNotice: $('#phoneNotice'),
+    phoneNoticeTitle: $('#phoneNoticeTitle'),
+    phoneNoticeText: $('#phoneNoticeText'),
+    phoneFootnote: $('#phoneFootnote')
   };
 
   /* ---------- 小工具 ---------- */
@@ -1023,6 +1037,191 @@
     }
   }
 
+  /* ---------- 手机访问：局域网地址、复制与二维码 ---------- */
+  let phoneAddresses = [];
+  let phoneSelectedIndex = 0;
+  let phoneRequestSeq = 0;
+
+  function resetPhoneCopyButton() {
+    els.copyPhoneUrl.classList.remove('is-copied');
+    els.copyPhoneUrl.textContent = '复制地址';
+  }
+
+  function showPhoneLoading() {
+    els.phoneReady.hidden = true;
+    els.phoneNotice.hidden = true;
+    els.phoneLoading.hidden = false;
+    els.phoneFootnote.hidden = false;
+    els.phoneOther.hidden = true;
+    els.phoneOther.innerHTML = '';
+    els.phoneQr.innerHTML = '';
+    els.phoneUrl.textContent = '';
+    resetPhoneCopyButton();
+    phoneAddresses = [];
+    phoneSelectedIndex = 0;
+  }
+
+  function showPhoneNotice(tone, title, html, sub) {
+    els.phoneLoading.hidden = true;
+    els.phoneReady.hidden = true;
+    els.phoneNotice.hidden = false;
+    els.phoneNotice.dataset.tone = tone;
+    els.phoneNoticeTitle.textContent = title;
+    els.phoneNoticeText.innerHTML = html;
+    if (sub) els.phoneSub.textContent = sub;
+    els.phoneFootnote.hidden = true;
+  }
+
+  function makePhoneQrSvg(url) {
+    if (typeof window.qrcode !== 'function') throw new Error('QR generator missing');
+    const qr = window.qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    const count = qr.getModuleCount();
+    const quiet = 4;
+    const total = count + quiet * 2;
+    let path = '';
+    for (let row = 0; row < count; row++) {
+      for (let col = 0; col < count; col++) {
+        if (qr.isDark(row, col)) path += `M${col + quiet} ${row + quiet}h1v1h-1z`;
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" role="img" aria-label="手机访问二维码" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#fff"/><path d="${path}" fill="#2f2925"/></svg>`;
+  }
+
+  function selectPhoneAddress(index) {
+    const item = phoneAddresses[index];
+    if (!item) return;
+    phoneSelectedIndex = index;
+    els.phoneUrl.textContent = item.url;
+    els.phoneUrl.title = item.url;
+    els.phoneNetworkLabel.textContent = item.name || '局域网';
+    resetPhoneCopyButton();
+    try {
+      els.phoneQr.innerHTML = makePhoneQrSvg(item.url);
+    } catch (error) {
+      console.warn('二维码生成失败', error);
+      els.phoneQr.innerHTML = '<span style="display:grid;place-items:center;height:100%;padding:16px;text-align:center;color:#8d8072;font-size:12px;line-height:1.8;">二维码没生成出来，请复制右侧地址到手机浏览器。</span>';
+    }
+    Array.from(els.phoneOther.querySelectorAll('.phone-alt-btn')).forEach((button, i) => {
+      button.classList.toggle('is-selected', i === index);
+      button.setAttribute('aria-pressed', i === index ? 'true' : 'false');
+    });
+  }
+
+  async function openPhoneDialog() {
+    const seq = ++phoneRequestSeq;
+    els.phoneSub.textContent = '手机和电脑连上同一个 Wi‑Fi 或热点，扫一扫就能在手机浏览器里继续自习。';
+    showPhoneLoading();
+    openDialog(els.phoneDialog);
+    try {
+      const response = await fetch(new URL('__phone-info', window.location.href).href, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(`phone info HTTP ${response.status}`);
+      const info = await response.json();
+      if (seq !== phoneRequestSeq || !els.phoneDialog.open) return;
+      const host = window.location.hostname;
+      const isLocal = host === '127.0.0.1' || host === 'localhost' || host === '::1' || host === '[::1]';
+
+      if (!info.lanMode) {
+        showPhoneNotice(
+          'warn',
+          '手机通道还没打开',
+          '你现在用的是<b>电脑专用模式</b>，只监听 127.0.0.1，所以手机还进不来。<br>请关掉电脑上的自习室窗口，双击 <code>启动手机访问.cmd</code> 重新打开；再点这里的「手机访问」，地址和二维码就会出现。',
+          '现在还只有电脑能打开。先把启动方式换成「启动手机访问.cmd」，手机入口就会亮起来。'
+        );
+        return;
+      }
+
+      if (!isLocal) {
+        showPhoneNotice(
+          'ok',
+          '你已经通过局域网打开啦',
+          '当前页面就是手机可以访问的版本，直接开始自习就好。<br>如果这是在手机上：iPhone Safari 点「分享 → 添加到主屏幕」；Android Chrome 点菜单 →「添加到主屏幕」，以后点图标就能进来。',
+          '你现在已经通过局域网地址进入书屋，可以直接开始。'
+        );
+        return;
+      }
+
+      const addresses = Array.isArray(info.addresses) ? info.addresses.filter((item) => item && item.address) : [];
+      if (!addresses.length) {
+        showPhoneNotice(
+          'warn',
+          '没有找到这台电脑的 Wi‑Fi 地址',
+          '请确认电脑已连接 Wi‑Fi 或手机热点，然后重新双击 <code>启动手机访问.cmd</code>，再回来点一次。',
+          '手机入口还没找到可用的局域网地址。'
+        );
+        return;
+      }
+
+      phoneAddresses = addresses.map((item) => ({
+        name: item.name || '局域网',
+        address: item.address,
+        url: `http://${item.address}:${info.port}/`
+      }));
+      phoneSelectedIndex = 0;
+      els.phoneLoading.hidden = true;
+      els.phoneNotice.hidden = true;
+      els.phoneReady.hidden = false;
+      els.phoneFootnote.hidden = false;
+      if (phoneAddresses.length > 1) {
+        els.phoneOther.hidden = false;
+        els.phoneOther.innerHTML = '<span>换一个网卡：</span>' + phoneAddresses.map((item, i) => `<button type="button" class="phone-alt-btn" data-phone-index="${i}" aria-pressed="false" title="${escapeHtml(item.address)}">${escapeHtml(item.name)}</button>`).join('');
+      } else {
+        els.phoneOther.hidden = true;
+        els.phoneOther.innerHTML = '';
+      }
+      selectPhoneAddress(0);
+    } catch (error) {
+      if (seq !== phoneRequestSeq || !els.phoneDialog.open) return;
+      console.warn('读取手机入口信息失败', error);
+      showPhoneNotice(
+        'warn',
+        '手机入口要从小服务器打开',
+        '你现在可能是直接双击了网页文件，或者小服务器没有开着。<br>请回到文件夹，双击 <code>启动手机访问.cmd</code>，用它打开电脑页面后再点「手机访问」。',
+        '这个页面现在联系不上小服务器，暂时拿不到手机地址。'
+      );
+    }
+  }
+
+  async function copyPhoneAddress() {
+    const text = els.phoneUrl.textContent;
+    if (!text) return;
+    let copied = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch (error) { /* 使用下面的旧方法兜底 */ }
+    if (!copied) {
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      helper.style.pointerEvents = 'none';
+      document.body.appendChild(helper);
+      helper.select();
+      try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+      helper.remove();
+    }
+    if (copied) {
+      els.copyPhoneUrl.classList.add('is-copied');
+      els.copyPhoneUrl.textContent = '已复制 ✓';
+      showToast('手机地址已复制，去手机浏览器粘贴打开吧。');
+      window.setTimeout(resetPhoneCopyButton, 2300);
+    } else {
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(els.phoneUrl);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      } catch (error) { /* 忽略 */ }
+      showToast('浏览器不允许自动复制，地址已经选中，手动复制一下。');
+    }
+  }
+
   /* ---------- 每秒更新 ---------- */
   let lastMinuteKey = '';
   function updateCompanions(now) {
@@ -1411,6 +1610,17 @@
       syncSoundButton();
     });
     els.pipBtn.addEventListener('click', openPip);
+    els.phoneBtn.addEventListener('click', openPhoneDialog);
+    els.copyPhoneUrl.addEventListener('click', copyPhoneAddress);
+    els.phoneOther.addEventListener('click', (event) => {
+      const button = event.target.closest('.phone-alt-btn');
+      if (!button) return;
+      selectPhoneAddress(Number(button.dataset.phoneIndex));
+    });
+    els.phoneDialog.addEventListener('close', () => {
+      phoneRequestSeq++;
+      resetPhoneCopyButton();
+    });
     els.fullBtn.addEventListener('click', () => {
       if (!document.fullscreenEnabled) {
         showToast('这个浏览器不支持网页全屏，可以用浏览器的全屏阅读模式。');

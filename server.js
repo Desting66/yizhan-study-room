@@ -42,6 +42,22 @@ function serve(req, res) {
     res.end('Bad request');
     return;
   }
+  if (pathname === '/__phone-info') {
+    const payload = {
+      lanMode: IS_LAN_MODE,
+      port,
+      addresses: getLanAddresses(),
+      currentHost: os.hostname()
+    };
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    if (req.method === 'HEAD') res.end();
+    else res.end(JSON.stringify(payload));
+    return;
+  }
   if (pathname === '/') pathname = '/index.html';
   const target = path.resolve(ROOT, '.' + pathname);
   if (target !== ROOT && !target.startsWith(ROOT + path.sep)) {
