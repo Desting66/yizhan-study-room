@@ -8,11 +8,13 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { exec } = require('child_process');
 
 const ROOT = __dirname;
 const HOST = process.env.HOST || '127.0.0.1';
 const BASE_PORT = Number(process.env.PORT) || 5180;
+const IS_LAN_MODE = HOST === '0.0.0.0';
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -71,6 +73,20 @@ function serve(req, res) {
   });
 }
 
+function getLanAddresses() {
+  const candidates = [];
+  const interfaces = os.networkInterfaces();
+  Object.keys(interfaces).forEach((name) => {
+    (interfaces[name] || []).forEach((item) => {
+      if (item.family === 'IPv4' && !item.internal) candidates.push({ name, address: item.address });
+    });
+  });
+  // 优先展示真实的 WLAN / Wi-Fi / 以太网地址，过滤虚拟机、容器等虚拟网卡
+  const virtualPattern = /vEthernet|WSL|Hyper-V|VirtualBox|VMware|Loopback|Tailscale|ZeroTier|TAP-Windows|Pseudo/i;
+  const real = candidates.filter((item) => !virtualPattern.test(item.name));
+  return real.length ? real : candidates;
+}
+
 let port = BASE_PORT;
 const server = http.createServer(serve);
 server.on('error', (error) => {
@@ -83,12 +99,28 @@ server.on('error', (error) => {
   process.exitCode = 1;
 });
 server.listen(port, HOST, () => {
-  const shownHost = HOST === '0.0.0.0' ? 'localhost' : HOST;
+  const shownHost = IS_LAN_MODE ? 'localhost' : HOST;
   const url = `http://${shownHost}:${port}/`;
   console.log('');
   console.log('  一盏自习室已经亮灯');
-  console.log('  在浏览器打开：' + url);
-  console.log('  这个窗口就是小服务器，关掉它就会熄灯。');
+  console.log('  在电脑浏览器打开：' + url);
+  if (IS_LAN_MODE) {
+    const lanAddresses = getLanAddresses();
+    console.log('');
+    console.log('  ── 手机访问 ──');
+    console.log('  让手机连上和这台电脑相同的 Wi-Fi / 手机热点，然后在手机浏览器地址栏输入：');
+    if (lanAddresses.length) {
+      lanAddresses.forEach((item) => console.log(`    ${item.name}：http://${item.address}:${port}/`));
+    } else {
+      console.log('    没有检测到局域网地址，请确认这台电脑已连接 Wi-Fi 或热点。');
+    }
+    console.log('  如果手机打不开：确认在同一网络；电脑弹出的 Windows 防火墙提示里允许 Node.js 访问网络。');
+    console.log('  手机和电脑的专注记录各存各的，不会自动同步。');
+    console.log('');
+    console.log('  提示：手机浏览器不支持“桌面小卡”，其他功能都可以用。');
+  }
+  console.log('');
+  console.log('  这个窗口就是小服务器，用的时候不要关；关掉它就会熄灯。');
   console.log('');
   if (!process.env.NO_OPEN) {
     try {
