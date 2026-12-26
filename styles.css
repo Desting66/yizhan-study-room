@@ -814,6 +814,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 #roomSvg .steam { fill: none; stroke: #FFF1DC; stroke-width: 1.6; stroke-linecap: round; opacity: 0; animation: steamUp 3.1s ease-in-out infinite; }
 #roomSvg .steam-two { animation-delay: -1.45s; }
 #roomSvg .eye { transform-box: fill-box; transform-origin: center; animation: blink 6.8s ease-in-out infinite; }
+#roomSvg .eye-rest { display: none; }
 #roomSvg .seat:nth-child(2) .eye { animation-delay: -1.7s; }
 #roomSvg .seat:nth-child(3) .eye { animation-delay: -3.3s; }
 #roomSvg .seat:nth-child(4) .eye { animation-delay: -4.8s; }
@@ -831,7 +832,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 #roomSvg .seat:nth-child(8) .person { animation-delay: -1.7s; }
 #roomSvg .seat .writing-hand { transform-box: fill-box; transform-origin: 92% 8%; }
 #roomSvg .seat[data-state="focus"] .writing-hand:not(.is-still) { animation: writingHand 1.15s ease-in-out infinite; }
-#roomSvg .seat[data-state="break"] .eye { animation: none; transform: scaleY(.12); }
+#roomSvg .seat[data-state="break"] .eye-open { display: none; }
+#roomSvg .seat[data-state="break"] .eye-rest { display: block; }
 #roomSvg .seat[data-state="break"] .writing-hand { animation: none !important; }
 #roomSvg .seat[data-state="break"] .person { animation: none; transform: rotate(-1.8deg); }
 #roomSvg .seat[data-state="break"] .steam { animation-duration: 2.3s; opacity: .75; }
@@ -840,6 +842,11 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 #roomSvg .seat[data-state="ready"] .eye { animation-duration: 5.4s; }
 #roomSvg .seat .steam { opacity: .52; }
 #roomSvg .seat[data-state="focus"] .steam { opacity: .78; }
+/* 桌面小卡只有一个人；主页面的杯子在每一排末尾单独叠加，避开同桌桌面的遮挡 */
+#roomSvg .seat-mug-overlay { pointer-events: none; }
+#roomSvg .seat-mug-overlay .steam { opacity: .52; }
+#roomSvg .seat-mug-overlay[data-state="focus"] .steam { opacity: .78; }
+#roomSvg .seat-mug-overlay[data-state="break"] .steam { animation-duration: 2.3s; opacity: .75; }
 #roomSvg .seat.is-self .chair rect { stroke: rgba(255, 224, 188, .22); stroke-width: 1.2; }
 #roomSvg .seat.is-self .nameplate rect { filter: drop-shadow(0 3px 3px rgba(72, 35, 20, .18)); }
 #roomSvg .seat.is-empty { cursor: pointer; }

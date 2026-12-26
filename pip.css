@@ -128,9 +128,11 @@ button:focus-visible { outline: 3px solid rgba(197, 94, 62, .34); outline-offset
 .pip-art .seat-hit { display: none; }
 .pip-art .seat .person { transform-box: fill-box; transform-origin: 50% 100%; animation: pipBreathe 5.2s ease-in-out infinite; }
 .pip-art .seat .eye { transform-box: fill-box; transform-origin: center; animation: pipBlink 6.8s ease-in-out infinite; }
+.pip-art .seat .eye-rest { display: none; }
 .pip-art .seat .writing-hand { transform-box: fill-box; transform-origin: 92% 8%; }
 .pip-art .seat[data-state="focus"] .writing-hand:not(.is-still) { animation: pipWrite 1.15s ease-in-out infinite; }
-.pip-art .seat[data-state="break"] .eye { animation: none; transform: scaleY(.12); }
+.pip-art .seat[data-state="break"] .eye-open { display: none; }
+.pip-art .seat[data-state="break"] .eye-rest { display: block; }
 .pip-art .seat[data-state="break"] .person { animation: none; transform: rotate(-1.8deg); }
 .pip-art .seat[data-state="paused"] .eye { animation: none; }
 .pip-art .steam { fill: none; stroke: #FFF1DC; stroke-width: 1.6; stroke-linecap: round; opacity: .62; animation: pipSteam 3.1s ease-in-out infinite; }

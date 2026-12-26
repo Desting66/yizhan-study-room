@@ -342,7 +342,9 @@
   }
 
   function eye(code, color) {
-    return `<g class="eye-${code}"><ellipse class="eye" cx="${code}" cy="96" rx="3.6" ry="4.7" fill="${color || '#3B2B2A'}"/><circle cx="${code - 1.2}" cy="94.6" r="1.25" fill="#FFF9EF" opacity=".92"/></g>`;
+    const ink = color || '#3B2B2A';
+    const c = Number(code);
+    return `<g class="eye-${code}"><g class="eye-open"><ellipse class="eye" cx="${c}" cy="96" rx="3.6" ry="4.7" fill="${ink}"/><circle cx="${c - 1.2}" cy="94.6" r="1.25" fill="#FFF9EF" opacity=".92"/></g><path class="eye-rest" d="M${(c - 6.3).toFixed(1)} 96.4Q${c} 102.2 ${(c + 6.3).toFixed(1)} 96.4" fill="none" stroke="${ink}" stroke-width="2.35" stroke-linecap="round"/></g>`;
   }
 
   function hairBack(look) {
@@ -542,7 +544,7 @@
       ${hairBack(look)}
       <path d="M57 205C57 165 79 139 101 135L139 135C161 139 183 165 183 205V217H57Z" fill="${look.sweater}"/>
       <path d="M84 146C92 139 103 136 111 135L120 150L129 135C139 136 149 140 157 147" fill="none" stroke="${look.sweaterHi}" stroke-width="5.5" stroke-linecap="round" opacity=".7"/>
-      <rect x="108" y="121" width="24" height="24" rx="10" fill="${look.skin}"/>
+      <rect x="102" y="123" width="36" height="24" rx="14" fill="${look.skin}"/>
       <path d="M103 135C104 145 113 152 120 153C128 152 137 144 137 135Z" fill="${look.accent}"/>
       ${outfitMarkup(look)}
       <ellipse cx="77" cy="96" rx="8" ry="10" fill="${look.skin}"/><ellipse cx="163" cy="96" rx="8" ry="10" fill="${look.skin}"/>
@@ -652,7 +654,7 @@
    * @param {object} seat
    * @param {null|{kind:'self'|'npc',name:string,look:string,state:string,prop?:string,bubble?:string}} who
    */
-  function seatMarkup(seat, who, hasAnySelf) {
+  function seatMarkup(seat, who, hasAnySelf, options) {
     const tx = seat.cx - 120;
     const ty = seat.top;
     const empty = !who;
@@ -673,7 +675,7 @@
       out += '</g>';
       out += `<g class="person" style="--hair:${look.hair};--sweater:${look.sweater}">${bodyMarkup(look)}</g>`;
       out += `<g class="desk">${deskBase(look, isSelf)}`;
-      out += `<g class="desk-items">${prop === 'laptop' ? laptopMarkup(look) : bookMarkup(look)}${mugMarkup(look)}</g>`;
+      out += `<g class="desk-items">${prop === 'laptop' ? laptopMarkup(look) : bookMarkup(look)}${options && options.mug === false ? '' : mugMarkup(look)}</g>`;
       out += `${armsMarkup(look, prop, who.state)}`;
       out += `${nameplate(who.name, look.sweater, isSelf, false)}`;
       out += '</g>';
@@ -694,6 +696,13 @@
     return out;
   }
 
+  // 同桌的桌子是连续的：如果每人的杯子跟着自己的座位一起画，右边同桌后画的桌面会盖住杯柄。
+  // 主页面因此把杯子留到同一排的座位全部画完后再叠加；桌面小卡只有一个人，仍使用默认的内嵌杯子。
+  function mugLayerMarkup(seat, who) {
+    if (!who || !LOOKS[who.look]) return '';
+    return `<g class="seat-mug-overlay" data-mug-for="${seat.id}" data-state="${who.state}" transform="translate(${seat.cx - 120} ${seat.top})" aria-hidden="true">${mugMarkup(LOOKS[who.look])}</g>`;
+  }
+
   function avatarPreview(lookId) {
     const look = LOOKS[lookId];
     return `<svg viewBox="57 4 126 135" aria-hidden="true">${bodyMarkup(look)}</svg>`;
@@ -706,6 +715,7 @@
     NPC_DEFS: NPC_DEFS,
     roomBase: roomBase,
     seatMarkup: seatMarkup,
+    mugLayerMarkup: mugLayerMarkup,
     avatarPreview: avatarPreview
   };
 })();

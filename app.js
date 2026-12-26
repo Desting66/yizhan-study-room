@@ -513,10 +513,16 @@
 
   function renderSeats() {
     if (!els.seatsLayer) return;
-    els.seatsLayer.innerHTML = Art.SEATS.map((seat) => {
+    const occupants = Art.SEATS.map((seat) => {
       const who = occupantForSeat(seat);
       if (who && who.kind === 'self') who.bubble = selfBubbleText(Date.now());
-      return Art.seatMarkup(seat, who, true);
+      return { seat, who };
+    });
+    // 每一排先画完整的人和桌子，再统一补上这一排的杯子，避免右边同桌的桌面盖住左边人的杯柄。
+    els.seatsLayer.innerHTML = ['back', 'front'].map((row) => {
+      const line = occupants.filter((item) => item.seat.row === row);
+      return line.map((item) => Art.seatMarkup(item.seat, item.who, true, { mug: false })).join('')
+        + line.map((item) => Art.mugLayerMarkup(item.seat, item.who)).join('');
     }).join('');
   }
 
