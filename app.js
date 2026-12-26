@@ -237,16 +237,36 @@
   }
   resetCompanions();
 
-  /* ---------- 声音：现场合成的雨声 / 炉火声与完成提示音 ---------- */
+  /* ---------- 声音：本地录制的环境音与完成提示音 ---------- */
+  // 环境音全部是带出处的 CC0 真实录音，不再用噪声滤镜合成。
+  // 优先播放无缝 Opus 循环；不支持 Opus 的浏览器回退到 AAC / 无损 FLAC。
+  // 录音统一在约 -27 LUFS，播放时再留出约 -2 dB 余量，默认音量不会抢注意力。
+  const SOUND_MASTER_TRIM = 0.78;
+  const SOUND_FILES = {
+    rain: { primary: 'audio/rain.ogg', fallback: 'audio/rain.m4a' },
+    fire: { primary: 'audio/fire.ogg', fallback: 'audio/fire.m4a' },
+    waves: { primary: 'audio/waves.ogg', fallback: 'audio/waves.m4a' },
+    forest: { primary: 'audio/forest.ogg', fallback: 'audio/forest.m4a' },
+    cafe: { primary: 'audio/cafe.ogg', fallback: 'audio/cafe.m4a' },
+    white: { primary: 'audio/white.ogg', fallback: 'audio/white.flac' }
+  };
+
   const Sound = (function () {
     let ctx = null;
-    let master = null;
-    let ambientKind = 'off';
-    let ambientVolume = 0;
-    let sources = [];
-    let timers = [];
+    const players = {};
+    let activeKind = 'off';
+    let activeAudio = null;
+    let activeVolume = 0.45;
+    let transitionId = 0;
+    const supportsOpus = (function () {
+      try {
+        const probe = document.createElement('audio');
+        return !!(probe.canPlayType && probe.canPlayType('audio/ogg; codecs="opus"') !== '');
+      } catch (error) { return false; }
+    })();
 
     function ensure() {
+      // AudioContext 现在只负责计时完成的短提示音；环境音由下面的 Audio 元素播放。
       if (ctx) {
         if (ctx.state === 'suspended') ctx.resume().catch(() => {});
         return true;
@@ -255,251 +275,120 @@
       if (!AC) return false;
       try {
         ctx = new AC();
-        master = ctx.createGain();
-        master.gain.value = 0;
-        master.connect(ctx.destination);
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
         return true;
       } catch (error) {
-        console.warn('音频初始化失败', error);
+        console.warn('提示音初始化失败', error);
         ctx = null;
         return false;
       }
     }
 
-    function remember(node) { sources.push(node); return node; }
-
-    function makeNoise(seconds, color) {
-      const length = Math.floor(ctx.sampleRate * seconds);
-      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      let last = 0;
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-      for (let i = 0; i < length; i++) {
-        const white = Math.random() * 2 - 1;
-        if (color === 'pink') {
-          // Paul Kellet 的经典 pink noise 近似：比白噪柔和，更接近雨林 / 海风的厚度
-          b0 = 0.99886 * b0 + white * 0.0555179;
-          b1 = 0.99332 * b1 + white * 0.0750759;
-          b2 = 0.96900 * b2 + white * 0.1538520;
-          b3 = 0.86650 * b3 + white * 0.3104856;
-          b4 = 0.55000 * b4 + white * 0.5329522;
-          b5 = -0.76160 * b5 - white * 0.0168980;
-          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
-          b6 = white * 0.115926;
-        } else if (color === 'brown' || color === true) {
-          last = (last + 0.02 * white) / 1.02;
-          data[i] = last * 3.2;
-        } else {
-          data[i] = white * 0.55;
+    function fade(audio, target, duration) {
+      if (!audio) return;
+      if (audio._yizhanFade) clearInterval(audio._yizhanFade);
+      const token = (audio._yizhanFadeToken || 0) + 1;
+      audio._yizhanFadeToken = token;
+      const to = clamp(target, 0, 1);
+      const from = clamp(Number(audio.volume) || 0, 0, 1);
+      if (!duration || from === to) {
+        audio.volume = to;
+        audio._yizhanFade = null;
+        return;
+      }
+      const startedAt = performance.now();
+      audio._yizhanFade = setInterval(() => {
+        if (audio._yizhanFadeToken !== token) return;
+        const p = Math.min(1, (performance.now() - startedAt) / duration);
+        const eased = p * p * (3 - 2 * p);
+        audio.volume = clamp(from + (to - from) * eased, 0, 1);
+        if (p >= 1) {
+          clearInterval(audio._yizhanFade);
+          audio._yizhanFade = null;
         }
-      }
-      return buffer;
+      }, 30);
     }
 
-    function stop() {
-      timers.forEach((id) => { clearInterval(id); clearTimeout(id); });
-      timers = [];
-      sources.forEach((node) => {
-        try { if (typeof node.stop === 'function') node.stop(); } catch (error) { /* 已停止 */ }
-        try { node.disconnect(); } catch (error) { /* 已断开 */ }
+    function getPlayer(kind) {
+      if (players[kind]) return players[kind];
+      const spec = SOUND_FILES[kind];
+      if (!spec) return null;
+      const audio = new Audio();
+      audio.preload = 'auto';
+      audio.loop = true;
+      audio.volume = 0;
+      audio.setAttribute('playsinline', '');
+      audio.src = supportsOpus ? spec.primary : spec.fallback;
+      audio.addEventListener('error', () => {
+        console.warn('环境音加载失败：' + kind);
       });
-      sources = [];
-      ambientKind = 'off';
-      if (ctx && master) master.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
-    }
-
-    function loopNoise(gainValue, filters) {
-      const source = remember(ctx.createBufferSource());
-      source.buffer = makeNoise(5, filters.kind || (filters.brown ? 'brown' : 'white'));
-      source.loop = true;
-      let node = source;
-      filters.stages.forEach((stage) => {
-        const filter = ctx.createBiquadFilter();
-        filter.type = stage.type;
-        filter.frequency.value = stage.freq;
-        if (stage.q) filter.Q.value = stage.q;
-        node.connect(filter);
-        node = filter;
-      });
-      const gain = ctx.createGain();
-      gain.gain.value = gainValue;
-      node.connect(gain);
-      gain.connect(master);
-      source.start();
-      return { source, gain };
-    }
-
-    function modulate(param, rate, depth) {
-      const lfo = remember(ctx.createOscillator());
-      lfo.type = 'sine';
-      lfo.frequency.value = rate;
-      const depthGain = ctx.createGain();
-      depthGain.gain.value = depth;
-      lfo.connect(depthGain);
-      depthGain.connect(param);
-      lfo.start();
-      sources.push(depthGain);
-    }
-
-    function queueEvent(kind, callback, minDelay, maxDelay) {
-      const id = setTimeout(() => {
-        timers = timers.filter((item) => item !== id);
-        if (ctx && ambientKind === kind) callback();
-      }, minDelay + Math.random() * (maxDelay - minDelay));
-      timers.push(id);
-    }
-
-    function crackle() {
-      if (!ctx || ambientKind !== 'fire') return;
-      const duration = 0.02 + Math.random() * 0.08;
-      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < data.length; i++) {
-        const env = Math.pow(1 - i / data.length, 3.2);
-        data[i] = (Math.random() * 2 - 1) * env;
-      }
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 550 + Math.random() * 1400;
-      filter.Q.value = 0.8 + Math.random() * 0.8;
-      const gain = ctx.createGain();
-      gain.gain.value = 0.16 + Math.random() * 0.2;
-      source.connect(filter); filter.connect(gain); gain.connect(master);
-      source.start();
-      sources.push(source);
-      source.onended = () => {
-        try { source.disconnect(); filter.disconnect(); gain.disconnect(); } catch (error) { /* 已断开 */ }
-        sources = sources.filter((item) => item !== source);
-        if (ambientKind === 'fire' && ctx) {
-          const id = setTimeout(() => { timers = timers.filter((t) => t !== id); crackle(); }, 90 + Math.random() * 650);
-          timers.push(id);
-        }
-      };
-    }
-
-    function birdChirp() {
-      if (!ctx || ambientKind !== 'forest') return;
-      const t0 = ctx.currentTime + 0.03;
-      const notes = 2 + Math.floor(Math.random() * 3);
-      for (let i = 0; i < notes; i++) {
-        const start = t0 + i * (0.115 + Math.random() * 0.06);
-        const finish = start + 0.15 + Math.random() * 0.03;
-        const base = 1950 + Math.random() * 1450;
-        const peak = base * (1.16 + Math.random() * 0.16);
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(base, start);
-        osc.frequency.exponentialRampToValueAtTime(peak, start + 0.055);
-        osc.frequency.exponentialRampToValueAtTime(base * 0.92, finish - 0.02);
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.017 + Math.random() * 0.011, start + 0.032);
-        gain.gain.exponentialRampToValueAtTime(0.0001, finish);
-        osc.connect(gain);
-        gain.connect(master);
-        osc.start(start);
-        osc.stop(finish + 0.025);
-        sources.push(osc);
-        osc.onended = () => {
-          try { osc.disconnect(); gain.disconnect(); } catch (error) { /* 已断开 */ }
-          sources = sources.filter((item) => item !== osc);
-        };
-      }
-      queueEvent('forest', birdChirp, 1900, 5600);
-    }
-
-    function cupClink() {
-      if (!ctx || ambientKind !== 'cafe') return;
-      const t = ctx.currentTime + 0.025;
-      const base = 2200 + Math.random() * 1700;
-      const level = 0.65 + Math.random() * 0.55;
-      [[1, 0.0105], [2.03, 0.0038], [2.77, 0.0019]].forEach(([multiple, amp]) => {
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.value = base * multiple;
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(amp * level, t + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.26 + Math.random() * 0.2);
-        osc.connect(gain);
-        gain.connect(master);
-        osc.start(t);
-        osc.stop(t + 0.52 + Math.random() * 0.2);
-        sources.push(osc);
-        osc.onended = () => {
-          try { osc.disconnect(); gain.disconnect(); } catch (error) { /* 已断开 */ }
-          sources = sources.filter((item) => item !== osc);
-        };
-      });
-      queueEvent('cafe', cupClink, 3200, 8400);
+      players[kind] = audio;
+      return audio;
     }
 
     function start(kind, volume) {
-      if (!ensure()) return false;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      if (ambientKind === kind && Math.abs(ambientVolume - volume) < 0.002) return true;
-      stop();
-      ambientKind = kind;
-      ambientVolume = volume;
-      master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setTargetAtTime(volume, ctx.currentTime, 0.25);
-      if (kind === 'rain') {
-        loopNoise(0.088, { brown: false, stages: [{ type: 'highpass', freq: 720 }, { type: 'lowpass', freq: 6400 }] });
-        loopNoise(0.17, { brown: true, stages: [{ type: 'lowpass', freq: 760 }] });
-        // 偶尔一颗大一点的雨滴落在窗沿
-        const dropId = setInterval(() => {
-          if (!ctx || ambientKind !== 'rain') return;
-          const t = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(540 + Math.random() * 380, t);
-          osc.frequency.exponentialRampToValueAtTime(220, t + 0.13);
-          const gain = ctx.createGain();
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.exponentialRampToValueAtTime(0.018 + Math.random() * 0.015, t + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
-          osc.connect(gain); gain.connect(master);
-          osc.start(t); osc.stop(t + 0.19);
-        }, 1500);
-        timers.push(dropId);
-      } else if (kind === 'fire') {
-        loopNoise(0.26, { brown: true, stages: [{ type: 'lowpass', freq: 520 }] });
-        loopNoise(0.036, { brown: false, stages: [{ type: 'bandpass', freq: 980, q: 0.55 }] });
-        const firstCrackle = setTimeout(() => { timers = timers.filter((t) => t !== firstCrackle); crackle(); }, 350);
-        timers.push(firstCrackle);
-      } else if (kind === 'waves') {
-        // 低沉的海水底噪 + 慢慢起伏的浪花，约 9 秒一次涨落
-        loopNoise(0.075, { kind: 'brown', stages: [{ type: 'lowpass', freq: 850 }] });
-        const swell = loopNoise(0.068, { kind: 'pink', stages: [{ type: 'highpass', freq: 140 }, { type: 'lowpass', freq: 1850 }] });
-        const foam = loopNoise(0.019, { kind: 'white', stages: [{ type: 'highpass', freq: 2200 }, { type: 'lowpass', freq: 6400 }] });
-        modulate(swell.gain.gain, 0.105, 0.054);
-        modulate(foam.gain.gain, 0.105, 0.016);
-        const undertow = loopNoise(0.032, { kind: 'brown', stages: [{ type: 'lowpass', freq: 430 }] });
-        modulate(undertow.gain.gain, 0.052, 0.018);
-      } else if (kind === 'forest') {
-        // 林间的风：柔和的粉噪底 + 高处穿叶的沙沙声；偶尔一串鸟鸣
-        loopNoise(0.062, { kind: 'pink', stages: [{ type: 'highpass', freq: 180 }, { type: 'bandpass', freq: 650, q: 0.38 }] });
-        const leaves = loopNoise(0.036, { kind: 'white', stages: [{ type: 'highpass', freq: 2200 }, { type: 'lowpass', freq: 6800 }] });
-        modulate(leaves.gain.gain, 0.14, 0.024);
-        const lowWind = loopNoise(0.048, { kind: 'brown', stages: [{ type: 'lowpass', freq: 580 }] });
-        modulate(lowWind.gain.gain, 0.083, 0.026);
-        queueEvent('forest', birdChirp, 850, 1700);
-      } else if (kind === 'cafe') {
-        // 咖啡馆：低声的环境人声频段 + 暖色底噪；偶尔有杯碟轻碰
-        loopNoise(0.105, { kind: 'pink', stages: [{ type: 'highpass', freq: 180 }, { type: 'bandpass', freq: 520, q: 0.42 }] });
-        const room = loopNoise(0.085, { kind: 'brown', stages: [{ type: 'lowpass', freq: 360 }] });
-        modulate(room.gain.gain, 0.12, 0.02);
-        const murmur = loopNoise(0.034, { kind: 'pink', stages: [{ type: 'bandpass', freq: 900, q: 0.75 }] });
-        modulate(murmur.gain.gain, 0.19, 0.014);
-        queueEvent('cafe', cupClink, 1400, 2400);
-      } else if (kind === 'white') {
-        // 柔白：粉噪的绵密 + 少量高频空气感，不尖不刺耳
-        loopNoise(0.18, { kind: 'pink', stages: [{ type: 'highpass', freq: 65 }, { type: 'lowpass', freq: 5400 }] });
-        loopNoise(0.022, { kind: 'white', stages: [{ type: 'highpass', freq: 1400 }, { type: 'lowpass', freq: 8200 }] });
+      const audio = getPlayer(kind);
+      if (!audio) return false;
+      ensure();
+      const targetVolume = clamp(Number(volume) || 0, 0, 1);
+      const wasActive = activeAudio === audio;
+      activeKind = kind;
+      activeVolume = targetVolume;
+      activeAudio = audio;
+      const id = ++transitionId;
+
+      Object.keys(players).forEach((key) => {
+        const other = players[key];
+        if (other === audio) return;
+        fade(other, 0, 220);
+        setTimeout(() => {
+          if (activeAudio !== other) {
+            other.pause();
+            try { other.currentTime = 0; } catch (error) { /* 尚未加载元数据 */ }
+          }
+        }, 250);
+      });
+
+      // 轻淡入，不直接从有到无地砸出声音；同一段继续播放时只调整音量。
+      if (!wasActive) audio.volume = 0;
+      const playing = audio.play();
+      if (playing && typeof playing.catch === 'function') {
+        playing.catch((error) => {
+          if (error && (error.name === 'AbortError' || error.name === 'NotAllowedError')) return;
+          console.warn('环境音播放失败：' + kind, error && error.message);
+        });
       }
+      fade(audio, targetVolume * SOUND_MASTER_TRIM, wasActive ? 120 : 480);
       return true;
+    }
+
+    function stop() {
+      transitionId++;
+      activeKind = 'off';
+      const old = activeAudio;
+      activeAudio = null;
+      if (!old) return;
+      fade(old, 0, 200);
+      setTimeout(() => {
+        if (activeAudio !== old) {
+          old.pause();
+          try { old.currentTime = 0; } catch (error) { /* 尚未加载元数据 */ }
+        }
+      }, 230);
+    }
+
+    function setVolume(volume) {
+      activeVolume = clamp(Number(volume) || 0, 0, 1);
+      if (activeAudio) fade(activeAudio, activeVolume * SOUND_MASTER_TRIM, 100);
+    }
+
+    function preload(kinds) {
+      (kinds || AMBIENT_KINDS).forEach((kind) => {
+        const audio = getPlayer(kind);
+        if (audio && audio.preload !== 'none') {
+          try { audio.load(); } catch (error) { /* 浏览器会按需加载 */ }
+        }
+      });
     }
 
     function chime(kind) {
@@ -509,23 +398,23 @@
       const notes = kind === 'break' ? [523.25, 659.25] : [659.25, 783.99, 1046.5];
       const t0 = ctx.currentTime + 0.05;
       notes.forEach((freq, index) => {
-        const start = t0 + index * 0.16;
+        const startAt = t0 + index * 0.16;
         const osc = ctx.createOscillator();
         const osc2 = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine'; osc.frequency.value = freq;
         osc2.type = 'triangle'; osc2.frequency.value = freq * 2.003;
         const g2 = ctx.createGain(); g2.gain.value = 0.12;
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.16, start + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.5);
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.exponentialRampToValueAtTime(0.16, startAt + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.5);
         osc.connect(gain); osc2.connect(g2); g2.connect(gain); gain.connect(ctx.destination);
-        osc.start(start); osc2.start(start);
-        osc.stop(start + 1.6); osc2.stop(start + 1.6);
+        osc.start(startAt); osc2.start(startAt);
+        osc.stop(startAt + 1.6); osc2.stop(startAt + 1.6);
       });
     }
 
-    return { ensure, start, stop, chime };
+    return { ensure, start, stop, chime, setVolume, preload };
   })();
 
   let wakeLock = null;
@@ -1475,6 +1364,7 @@
     els.volumeRange.value = String(Math.round(state.settings.volume * 100));
     els.volumeOutput.textContent = `${Math.round(state.settings.volume * 100)}%`;
     resetResetButton();
+    Sound.preload();
     openDialog(els.settingsDialog);
   }
 
@@ -1723,6 +1613,7 @@
     });
     els.volumeRange.addEventListener('input', () => {
       els.volumeOutput.textContent = `${els.volumeRange.value}%`;
+      Sound.setVolume(Number(els.volumeRange.value) / 100);
     });
     els.soundOptions = $('#soundOptions');
     els.soundOptions.addEventListener('change', () => {

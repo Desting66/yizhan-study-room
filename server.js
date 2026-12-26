@@ -25,6 +25,11 @@ const MIME = {
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.ogg': 'audio/ogg',
+  '.m4a': 'audio/mp4',
+  '.mp3': 'audio/mpeg',
+  '.flac': 'audio/flac',
+  '.wav': 'audio/wav',
   '.webmanifest': 'application/manifest+json'
 };
 
@@ -75,7 +80,7 @@ function serve(req, res) {
     res.writeHead(200, {
       'Content-Type': type,
       'Content-Length': stat.size,
-      'Cache-Control': 'no-store',
+      'Cache-Control': /\.(?:ogg|m4a|mp3|flac|wav)$/i.test(target) ? 'public, max-age=3600' : 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer'
     });
