@@ -190,6 +190,34 @@
             <span id="focusFootText">今天已坐 0 分钟</span>
           </div>
         </section>
+
+        <section class="goals-section" id="goalsSection" aria-labelledby="goalsTitle">
+          <div class="goals-head">
+            <div class="goals-title-wrap">
+              <span class="goals-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 4.8h7.6v2.4H8.2z"/><path d="M8.2 5.9H6.4a1.7 1.7 0 0 0-1.7 1.7v10.2a1.7 1.7 0 0 0 1.7 1.7h11.2a1.7 1.7 0 0 0 1.7-1.7V7.6a1.7 1.7 0 0 0-1.7-1.7h-1.8"/><path d="m8.7 13.1 2.3 2.3 4.4-4.6"/></svg>
+              </span>
+              <div>
+                <span class="goals-kicker">TODAY'S LITTLE WINS</span>
+                <h2 class="goals-title" id="goalsTitle">今日目标</h2>
+              </div>
+            </div>
+            <div class="goals-progress" id="goalsProgress" hidden>
+              <strong><b id="goalsDone">0</b><i>/</i><span id="goalsTotal">0</span></strong>
+              <small id="goalsSummary">已完成</small>
+            </div>
+          </div>
+          <div class="goals-meter" id="goalsMeter" aria-hidden="true"><i id="goalsMeterFill"></i></div>
+          <div class="goals-empty" id="goalsEmpty">
+            <span class="goals-empty-dot" aria-hidden="true"><i></i></span>
+            <p>还没有目标。先写一件今天最想完成的小事吧。</p>
+          </div>
+          <ul class="goal-list" id="goalList" aria-label="今天的自定义目标"></ul>
+          <form class="goal-add" id="goalForm" autocomplete="off">
+            <input id="goalInput" name="goal" type="text" maxlength="40" placeholder="写下一个今天想完成的小目标…" aria-label="新的今日目标" enterkeyhint="done" spellcheck="false">
+            <button type="submit" id="goalAddBtn" aria-label="添加今日目标"><span aria-hidden="true">+</span> 添加</button>
+          </form>
+        </section>
       </aside>
     </main>
 

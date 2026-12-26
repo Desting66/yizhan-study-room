@@ -8,6 +8,8 @@
   const STORAGE_KEY = 'yizhan-study-room-v1';
   const RING_CIRCUMFERENCE = 2 * Math.PI * 104;
   const MINUTE_OPTIONS = [25, 45, 60, 90];
+  const GOAL_TEXT_MAX = 40;
+  const GOAL_MAX_ITEMS = 20;
   const SOUND_NAMES = { off: '安静', rain: '雨夜', fire: '炉火', waves: '海浪', forest: '林间', cafe: '咖啡馆', white: '柔白' };
   const AMBIENT_KINDS = ['rain', 'fire', 'waves', 'forest', 'cafe', 'white'];
   const SOUND_START_TOASTS = {
@@ -24,6 +26,7 @@
   const els = {
     roomSvg: $('#roomSvg'),
     seatsLayer: null,
+    sidePanel: $('#sidePanel'),
     idleView: $('#idleView'),
     activeView: $('#activeView'),
     greetingTitle: $('#greetingTitle'),
@@ -57,6 +60,16 @@
     fullBtn: $('#fullBtn'),
     settingsBtn: $('#settingsBtn'),
     todayPill: $('#todayPill'),
+    goalsSection: $('#goalsSection'),
+    goalsProgress: $('#goalsProgress'),
+    goalsDone: $('#goalsDone'),
+    goalsTotal: $('#goalsTotal'),
+    goalsSummary: $('#goalsSummary'),
+    goalsMeterFill: $('#goalsMeterFill'),
+    goalsEmpty: $('#goalsEmpty'),
+    goalList: $('#goalList'),
+    goalForm: $('#goalForm'),
+    goalInput: $('#goalInput'),
     toastRoot: $('#toastRoot'),
     settingsDialog: $('#settingsDialog'),
     settingsForm: $('#settingsForm'),
@@ -145,6 +158,7 @@
       settings: { sound: 'off', lastSound: 'rain', volume: 0.45 },
       seatId: 'front3',
       draft: { task: '', minutes: 25 },
+      goals: { date: localDayKey(Date.now()), items: [] },
       sessions: [],
       active: null
     };
@@ -165,6 +179,19 @@
     const d = raw.draft || {};
     out.draft.task = typeof d.task === 'string' ? d.task.slice(0, 32) : '';
     out.draft.minutes = MINUTE_OPTIONS.includes(Number(d.minutes)) ? Number(d.minutes) : 25;
+    const g = raw.goals;
+    if (g && g.date === out.goals.date && Array.isArray(g.items)) {
+      const seenGoalIds = new Set();
+      g.items.slice(0, GOAL_MAX_ITEMS).forEach((item) => {
+        if (!item || typeof item !== 'object' || typeof item.text !== 'string') return;
+        const text = item.text.replace(/\s+/g, ' ').trim().slice(0, GOAL_TEXT_MAX);
+        if (!text) return;
+        let id = typeof item.id === 'string' && item.id ? item.id.slice(0, 80) : makeId();
+        while (seenGoalIds.has(id)) id = makeId();
+        seenGoalIds.add(id);
+        out.goals.items.push({ id, text, done: item.done === true });
+      });
+    }
     const sessions = Array.isArray(raw.sessions) ? raw.sessions : [];
     out.sessions = sessions.filter((item) => item && typeof item === 'object' && Number.isFinite(item.focusedSec) && Number.isFinite(item.endedAt) && item.focusedSec > 0).map((item) => ({
       id: typeof item.id === 'string' ? item.id : makeId(),
@@ -223,6 +250,7 @@
   let state = loadState();
   let pip = null;
   let lastDone = null;
+  let editingGoalId = null;
 
   /* ---------- 本地学伴（仅用于画面氛围，不是真实联网用户） ---------- */
   let companions = [];
@@ -549,6 +577,102 @@
     }).join('');
   }
 
+  /* ---------- 今日目标：自定义清单，只保存在当天 ---------- */
+  function cleanGoalText(value) {
+    return String(value || '').replace(/\s+/g, ' ').trim().slice(0, GOAL_TEXT_MAX);
+  }
+
+  function ensureTodayGoals(now) {
+    const today = localDayKey(now);
+    if (state.goals && state.goals.date === today) return false;
+    state.goals = { date: today, items: [] };
+    editingGoalId = null;
+    saveState();
+    return true;
+  }
+
+  function focusGoalControl(id, selector) {
+    const row = Array.from(els.goalList.children).find((item) => item.dataset.goalId === id);
+    const target = row && row.querySelector(selector || '.goal-toggle');
+    if (target) target.focus({ preventScroll: true });
+  }
+
+  function goalItemMarkup(item) {
+    const safeId = escapeHtml(item.id);
+    const safeText = escapeHtml(item.text);
+    if (editingGoalId === item.id) {
+      return `<li class="goal-item is-editing" data-goal-id="${safeId}">
+        <form class="goal-edit-form" novalidate>
+          <input class="goal-edit-input" type="text" maxlength="${GOAL_TEXT_MAX}" value="${safeText}" aria-label="编辑目标" autocomplete="off" spellcheck="false">
+          <button type="submit" class="goal-mini-btn goal-save-btn" aria-label="保存目标修改" title="保存"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.4 4.4L19 7.4"/></svg></button>
+          <button type="button" class="goal-mini-btn goal-cancel-btn" data-goal-action="cancel" aria-label="取消编辑" title="取消"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </form>
+      </li>`;
+    }
+    const stateLabel = item.done ? `标记「${item.text}」为未完成` : `标记「${item.text}」为已完成`;
+    return `<li class="goal-item ${item.done ? 'is-done' : ''}" data-goal-id="${safeId}">
+      <button type="button" class="goal-toggle" data-goal-action="toggle" role="checkbox" aria-checked="${item.done ? 'true' : 'false'}" aria-label="${escapeHtml(stateLabel)}">
+        <span class="goal-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.4"/></svg></span>
+        <span class="goal-text">${safeText}</span>
+      </button>
+      <span class="goal-actions">
+        <button type="button" class="goal-mini-btn goal-edit" data-goal-action="edit" aria-label="编辑目标：${safeText}" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 19.5 4.2-1 9.9-9.9a1.9 1.9 0 0 0 0-2.7l-.5-.5a1.9 1.9 0 0 0-2.7 0l-9.9 9.9-1 4.2Z"/><path d="m13.6 6.6 3.8 3.8"/></svg></button>
+        <button type="button" class="goal-mini-btn goal-delete" data-goal-action="delete" aria-label="删除目标：${safeText}" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </span>
+    </li>`;
+  }
+
+  function renderGoals() {
+    if (!els.goalList || !state.goals) return;
+    const items = state.goals.items;
+    const total = items.length;
+    const done = items.filter((item) => item.done).length;
+    const allDone = total > 0 && done === total;
+    els.goalsSection.dataset.empty = total === 0 ? 'true' : 'false';
+    els.goalsSection.dataset.allDone = allDone ? 'true' : 'false';
+    els.goalsProgress.hidden = total === 0;
+    els.goalsDone.textContent = String(done);
+    els.goalsTotal.textContent = String(total);
+    els.goalsSummary.textContent = allDone ? '全部完成' : '已完成';
+    els.goalsMeterFill.style.width = total ? `${Math.round(done / total * 100)}%` : '0%';
+    els.goalsEmpty.hidden = total > 0;
+    els.goalList.innerHTML = items.map(goalItemMarkup).join('');
+  }
+
+  function addGoalFromInput() {
+    const text = cleanGoalText(els.goalInput.value);
+    if (!text) {
+      showToast('先写下一个想完成的小目标吧。');
+      els.goalInput.focus({ preventScroll: true });
+      return;
+    }
+    if (state.goals.items.length >= GOAL_MAX_ITEMS) {
+      showToast(`今天的清单最多放 ${GOAL_MAX_ITEMS} 条，先删掉一条再加吧。`);
+      return;
+    }
+    state.goals.items.push({ id: makeId(), text, done: false });
+    els.goalInput.value = '';
+    saveState();
+    renderGoals();
+    els.goalInput.focus({ preventScroll: true });
+  }
+
+  function saveGoalEdit(id, input) {
+    const item = state.goals.items.find((goal) => goal.id === id);
+    if (!item) return;
+    const text = cleanGoalText(input.value);
+    if (!text) {
+      showToast('目标里写点内容再保存吧。');
+      input.focus({ preventScroll: true });
+      return;
+    }
+    item.text = text;
+    editingGoalId = null;
+    saveState();
+    renderGoals();
+    focusGoalControl(id, '.goal-toggle');
+  }
+
   function updateStatsUI() {
     const s = stats();
     els.todayTop.textContent = String(s.todayMinutes);
@@ -587,6 +711,9 @@
     els.activeView.hidden = true;
     els.activeView.classList.remove('is-paused');
     delete els.activeView.dataset.kind;
+    // 待机时目标放在开始按钮和统计之间；专注时仍留在计时面板下方，随时可以打勾。
+    const statsBlock = els.idleView.querySelector('.mini-stats');
+    if (statsBlock) els.idleView.insertBefore(els.goalsSection, statsBlock);
     els.greetingTitle.childNodes[0].nodeValue = `${greetingWord()}，`;
     els.greetName.textContent = state.profile.name;
     paintDraft();
@@ -649,6 +776,7 @@
     if (!active) return;
     els.idleView.hidden = true;
     els.activeView.hidden = false;
+    if (els.goalsSection.parentElement !== els.sidePanel) els.sidePanel.appendChild(els.goalsSection);
     const isBreak = active.kind === 'break';
     els.activeView.dataset.kind = active.kind;
     els.activeView.classList.toggle('is-paused', !isBreak && active.status === 'paused');
@@ -666,9 +794,11 @@
   }
 
   function renderState() {
+    ensureTodayGoals(Date.now());
     renderSeats();
     if (state.active) renderActive();
     else showIdle();
+    renderGoals();
     updatePip(Date.now());
   }
 
@@ -1310,6 +1440,7 @@
 
   function tick() {
     const now = Date.now();
+    if (ensureTodayGoals(now)) renderGoals();
     const minuteKey = localDayKey(now) + ' ' + new Date(now).getHours() + ':' + new Date(now).getMinutes();
     if (minuteKey !== lastMinuteKey) {
       lastMinuteKey = minuteKey;
@@ -1398,6 +1529,7 @@
     state = defaultState();
     state.profile.name = keepName || 'Destiny';
     lastDone = null;
+    editingGoalId = null;
     Sound.stop();
     releaseWakeLock();
     closeDialogs();
@@ -1596,6 +1728,68 @@
     els.todayPill.addEventListener('click', () => {
       renderHistory();
       openDialog(els.historyDialog);
+    });
+    els.goalForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      addGoalFromInput();
+    });
+    els.goalList.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-goal-action]');
+      const row = button && button.closest('[data-goal-id]');
+      if (!button || !row || !els.goalList.contains(button)) return;
+      const id = row.dataset.goalId;
+      const item = state.goals.items.find((goal) => goal.id === id);
+      if (!item) return;
+      const action = button.dataset.goalAction;
+      if (action === 'toggle') {
+        item.done = !item.done;
+        saveState();
+        renderGoals();
+        focusGoalControl(id, '.goal-toggle');
+        if (item.done && state.goals.items.every((goal) => goal.done)) {
+          showToast(`今天的 ${state.goals.items.length} 个小目标全部打勾啦。`);
+        }
+      } else if (action === 'edit') {
+        editingGoalId = id;
+        renderGoals();
+        const input = els.goalList.querySelector('.goal-edit-input');
+        if (input) {
+          input.focus({ preventScroll: true });
+          input.select();
+        }
+      } else if (action === 'cancel') {
+        editingGoalId = null;
+        renderGoals();
+        focusGoalControl(id, '.goal-edit');
+      } else if (action === 'delete') {
+        const index = state.goals.items.findIndex((goal) => goal.id === id);
+        if (index < 0) return;
+        state.goals.items.splice(index, 1);
+        if (editingGoalId === id) editingGoalId = null;
+        saveState();
+        renderGoals();
+        const next = state.goals.items[index] || state.goals.items[index - 1];
+        if (next) focusGoalControl(next.id, '.goal-toggle');
+        else els.goalInput.focus({ preventScroll: true });
+      }
+    });
+    els.goalList.addEventListener('submit', (event) => {
+      const form = event.target.closest('.goal-edit-form');
+      if (!form) return;
+      event.preventDefault();
+      const row = form.closest('[data-goal-id]');
+      const input = form.querySelector('.goal-edit-input');
+      if (row && input) saveGoalEdit(row.dataset.goalId, input);
+    });
+    els.goalList.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !event.target.classList.contains('goal-edit-input')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const row = event.target.closest('[data-goal-id]');
+      const id = row && row.dataset.goalId;
+      editingGoalId = null;
+      renderGoals();
+      if (id) focusGoalControl(id, '.goal-edit');
     });
     els.avatarPicker.addEventListener('click', (event) => {
       const choice = event.target.closest('.avatar-choice');
