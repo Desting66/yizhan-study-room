@@ -299,13 +299,14 @@
   // 优先播放无缝 Opus 循环；不支持 Opus 的浏览器回退到 AAC / 无损 FLAC。
   // 录音统一在约 -27 LUFS，播放时再留出约 -2 dB 余量，默认音量不会抢注意力。
   const SOUND_MASTER_TRIM = 0.78;
+  const SOUND_ASSET_VERSION = '1226-repaired';
   const SOUND_FILES = {
-    rain: { primary: 'audio/rain.ogg', fallback: 'audio/rain.m4a' },
-    fire: { primary: 'audio/fire.ogg', fallback: 'audio/fire.m4a' },
-    waves: { primary: 'audio/waves.ogg', fallback: 'audio/waves.m4a' },
-    forest: { primary: 'audio/forest.ogg', fallback: 'audio/forest.m4a' },
-    cafe: { primary: 'audio/cafe.ogg', fallback: 'audio/cafe.m4a' },
-    white: { primary: 'audio/white.ogg', fallback: 'audio/white.flac' }
+    rain: { primary: `audio/rain.ogg?v=${SOUND_ASSET_VERSION}`, fallback: `audio/rain.m4a?v=${SOUND_ASSET_VERSION}` },
+    fire: { primary: `audio/fire.ogg?v=${SOUND_ASSET_VERSION}`, fallback: `audio/fire.m4a?v=${SOUND_ASSET_VERSION}` },
+    waves: { primary: `audio/waves.ogg?v=${SOUND_ASSET_VERSION}`, fallback: `audio/waves.m4a?v=${SOUND_ASSET_VERSION}` },
+    forest: { primary: `audio/forest.ogg?v=${SOUND_ASSET_VERSION}`, fallback: `audio/forest.m4a?v=${SOUND_ASSET_VERSION}` },
+    cafe: { primary: `audio/cafe.ogg?v=${SOUND_ASSET_VERSION}`, fallback: `audio/cafe.m4a?v=${SOUND_ASSET_VERSION}` },
+    white: { primary: `audio/white.ogg?v=${SOUND_ASSET_VERSION}`, fallback: `audio/white.flac?v=${SOUND_ASSET_VERSION}` }
   };
 
   const Sound = (function () {

@@ -12,16 +12,15 @@
 | 咖啡馆 | `cafe.ogg` / `cafe.m4a` | People talking at cafe ambience | priesjensen | [Freesound #482990](https://freesound.org/people/priesjensen/sounds/482990/)，CC0 |
 | 柔白 | `white.ogg` / `white.flac` | White Noise Fan | jaxonet | [Freesound #838459](https://freesound.org/people/jaxonet/sounds/838459/)，CC0 |
 
-## 我们做了什么处理
+## 最新音频版本与处理
 
-- 前五段录音先取用了开源项目 LightRead 公开的 CC0 环境音素材与素材清单：
-  [manifest.json](https://lightread-assets.jiangshu.ai/ambient/v1/manifest.json)、
-  [ambient-sources.md](https://github.com/yzfly/LightRead/blob/3e279acbe5c01faa000fcacf215062b13a4e1fe2/docs/ambient-sources.md)。
-  清单里每段都约 60 秒、约 -27 LUFS，并已核对 Freesound 原页的 CC0 许可。这里只用它们的 CC0 音频，没有使用其程序代码。
-- `rain.ogg`、`fire.ogg`、`waves.ogg`、`forest.ogg`、`cafe.ogg`：把对应录音解码后取 54 秒，将尾部 6 秒与开头 6 秒做**等功率交叉淡化**，再从纯音频 PCM 重新编码为 Ogg Opus 96 kbps，得到更干净的 54 秒循环，响度约 -27 LUFS。`*.m4a` 是同一录音的原始 60 秒 AAC 回退文件，给不支持 Ogg Opus 的浏览器用。
-- `white.ogg` / `white.flac`：取自 Freesound 的 CC0 录音《White Noise Fan》高质量转码预览，选取中间稳定的 29 秒，把尾部 2.8 秒与开头做等功率交叉淡化，响度校到约 -27 LUFS；主播放文件是 Ogg Opus 80 kbps 单声道，回退文件是无损 FLAC。它听起来是柔和的风扇 / 空气流动底噪，不是尖锐的白噪声发生器。
-- 应用内由 `SOUND_MASTER_TRIM = 0.78` 再统一压低约 2 dB，默认音量为 45%，因此首次打开时很轻；想听清楚一点可以在设置里调高，或直接用设备音量。
+当前 `audio/` 里的成品全部由用户转交的 **`修音12.26.zip`** 重新制作。该包内每个选项都有两种文件：PCM 16-bit / 48 kHz 的 WAV，以及解码后 PCM 与 WAV **逐字节一致**的 ALAC `.m4a`。网站使用 WAV 作为编码源。前五段的原始录音与 CC0 来源仍是上表列出的 Freesound 录音（制作过程中参考过 LightRead 的 [CC0 环境音素材清单](https://lightread-assets.jiangshu.ai/ambient/v1/manifest.json)）；柔白的原始录音是 jaxonet 的《White Noise Fan》。
+
+- `rain.ogg`、`fire.ogg`、`waves.ogg`、`forest.ogg`、`cafe.ogg`：由修音版 WAV 取 54 秒；把第 54–59.8 秒的尾部与最前面 5.8 秒做**等功率交叉淡化**，再从 float PCM 编码成 Ogg Opus VBR 约 128 kbps 立体声，响度约 -27 LUFS（雨夜约 -26.3）。`*.m4a` 现在也是从新 WAV 的同一条交叉淡化循环重新编码的 AAC 约 160 kbps 回退，不再是更早的 60 秒旧版。
+- `white.ogg` / `white.flac`：由修音版单声道 WAV 选取 1.0–32.8 秒，把尾部 2.8 秒与开头做等功率交叉淡化，并整体提升 16.9 dB 到约 -27 LUFS；主播放文件为 Ogg Opus VBR 约 96 kbps 单声道，回退为 16-bit 无损 FLAC。它应该像柔和的风扇 / 空气流动底噪。
+- 应用内仍由 `SOUND_MASTER_TRIM = 0.78` 再统一压低约 2 dB，默认音量为 45%，因此首次打开时很轻；想听清楚一点可以在设置里调高，或直接用设备音量。
+- 音频 URL 带 `?v=1226-repaired`，避免浏览器继续播放缓存里的上一版。
 
 ## 文件格式
 
-主文件是 Ogg Opus；Chrome、Edge、Firefox 及支持 Opus 的移动浏览器会优先播放它。其余浏览器回退到 AAC（`.m4a`）或 FLAC（仅柔白）。没有服务器端处理，也不会联网下载或上传任何音频。
+主文件是 Ogg Opus；Chrome、Edge、Firefox 及支持 Opus 的移动浏览器会优先播放它。其余浏览器回退到 AAC（`.m4a`）或 FLAC（仅柔白）。没有服务器端处理，也不会联网下载或上传任何音频。更早的原始压缩素材来源与处理历史仍可在本仓库提交记录中查看。
