@@ -178,8 +178,8 @@
     // 窗框与玻璃
     out += '<rect x="779" y="44" width="354" height="380" rx="76" fill="#EAD1B0" opacity=".85"/>';
     out += '<rect x="790" y="55" width="332" height="360" rx="68" fill="#FFF2D9"/>';
-    out += '<rect x="801" y="66" width="310" height="338" rx="56" fill="url(#nightSky)"/>';
     out += '<g clip-path="url(#windowClip)">';
+    out += '<g class="window-pane pane-rain">';
     out += '<rect x="801" y="66" width="310" height="338" fill="url(#nightSky)"/>';
     // 月亮和光晕
     out += '<circle cx="1056" cy="132" r="92" fill="url(#moonGlow)"/>';
@@ -210,6 +210,8 @@
     out += '<path d="M820 154L880 66h34l-86 124Z" fill="#FFFFFF" opacity=".055"/>';
     out += '<path d="M899 212L972 66h16l-80 169Z" fill="#FFFFFF" opacity=".04"/>';
     out += '</g>';
+    out += windowPanesExtra();
+    out += '</g>';
     // 窗格
     out += '<rect x="801" y="66" width="310" height="338" rx="56" fill="none" stroke="#FFF4DF" stroke-width="7"/>';
     out += '<path d="M954 68v334M803 230h306" stroke="#FFF4DF" stroke-width="7" opacity=".94"/>';
@@ -225,6 +227,85 @@
     out += '<path d="M849 394h5c7 0 7 10 0 10h-6" fill="none" stroke="#F5D7B7" stroke-width="3.2"/>';
     out += '<path class="steam steam-one" d="M831 383c-4-5 4-8 0-14"/><path class="steam steam-two" d="M839 382c-4-5 4-8 0-14"/>';
     out += '</g>';
+    return out;
+  }
+
+  function windowPanesExtra() {
+    let out = '';
+
+    // 炉火：窗外换成暖紫色的冬夜，雪花轻轻落；屋里的壁炉在另一层
+    out += `<g class="window-pane pane-fire">
+      <rect x="801" y="66" width="310" height="338" fill="url(#fireSky)"/>
+      <g fill="#FFF1D7" opacity=".82"><circle cx="842" cy="107" r="1.5"/><circle cx="922" cy="117" r="1.1"/><circle cx="980" cy="94" r="1.2"/><circle cx="1058" cy="109" r="1.4"/><circle cx="1093" cy="155" r="1"/><circle cx="878" cy="163" r=".9"/></g>
+      <circle cx="1042" cy="153" r="73" fill="url(#moonGlow)" opacity=".78"/><circle cx="1042" cy="153" r="24" fill="#FFE9BC"/><circle cx="1034" cy="146" r="5.4" fill="#F4D69B" opacity=".5"/>
+      <path d="M801 321C843 296 882 307 916 290S961 270 991 282S1027 310 1055 290S1096 260 1111 271V405H801Z" fill="#423555" opacity=".88"/>
+      <path d="M801 344C849 320 890 327 928 318S981 299 1012 311S1056 331 1081 316S1105 305 1111 307V405H801Z" fill="#675066" opacity=".86"/>
+      <g fill="#D9C9D6" opacity=".7"><path d="M801 321C843 296 882 307 916 290S949 278 965 279C940 288 905 300 875 315S828 334 801 334Z"/><path d="M1022 294C1042 279 1076 270 1094 265C1101 263 1107 265 1111 271L1111 282C1080 283 1053 293 1022 307Z"/></g>
+      <g fill="#FFF8ED"><circle class="snow-flake" cx="824" cy="112" r="2.1" style="animation-delay:-1.2s;animation-duration:8.8s"/><circle class="snow-flake" cx="868" cy="186" r="1.5" style="animation-delay:-4.6s;animation-duration:10.2s"/><circle class="snow-flake" cx="902" cy="132" r="1.8" style="animation-delay:-2.7s;animation-duration:9.3s"/><circle class="snow-flake" cx="923" cy="212" r="1.4" style="animation-delay:-6.3s;animation-duration:11.4s"/><circle class="snow-flake" cx="946" cy="172" r="2" style="animation-delay:-.4s;animation-duration:10.6s"/><circle class="snow-flake" cx="972" cy="119" r="1.3" style="animation-delay:-5.2s;animation-duration:8.4s"/><circle class="snow-flake" cx="994" cy="226" r="1.7" style="animation-delay:-3.1s;animation-duration:12s"/><circle class="snow-flake" cx="1011" cy="163" r="1.4" style="animation-delay:-7.5s;animation-duration:9.8s"/><circle class="snow-flake" cx="1037" cy="217" r="1.9" style="animation-delay:-2s;animation-duration:11.2s"/><circle class="snow-flake" cx="1060" cy="178" r="1.4" style="animation-delay:-5.8s;animation-duration:10.4s"/><circle class="snow-flake" cx="1082" cy="119" r="2" style="animation-delay:-3.6s;animation-duration:9s"/><circle class="snow-flake" cx="1096" cy="221" r="1.5" style="animation-delay:-.9s;animation-duration:11.8s"/><circle class="snow-flake" cx="852" cy="241" r="1.5" style="animation-delay:-4s;animation-duration:10.9s"/><circle class="snow-flake" cx="938" cy="258" r="1.2" style="animation-delay:-6.9s;animation-duration:9.6s"/><circle class="snow-flake" cx="1006" cy="271" r="1.4" style="animation-delay:-2.4s;animation-duration:11.1s"/><circle class="snow-flake" cx="1069" cy="253" r="1.2" style="animation-delay:-5.1s;animation-duration:9.9s"/></g>
+    </g>`;
+
+    // 海浪：月亮、远帆、分层的海面和慢慢漂动的波峰
+    out += `<g class="window-pane pane-waves">
+      <rect x="801" y="66" width="310" height="338" fill="url(#seaSky)"/>
+      <g fill="#FFF3D2" opacity=".8"><circle cx="842" cy="105" r="1.5"/><circle cx="894" cy="140" r="1.1"/><circle cx="947" cy="96" r="1.3"/><circle cx="1082" cy="105" r="1.2"/><circle cx="872" cy="178" r="1"/><circle cx="1090" cy="201" r=".9"/></g>
+      <circle cx="1038" cy="133" r="76" fill="url(#moonGlow)"/><circle cx="1038" cy="133" r="25" fill="#FFE9AE"/><circle cx="1030" cy="126" r="5.5" fill="#F3D889" opacity=".55"/>
+      <path d="M801 244C858 236 907 242 958 239C1016 236 1065 240 1111 244V405H801Z" fill="#123552" opacity=".7"/>
+      <path d="M921 244l15-34l3.5 34Z" fill="#0D223A" opacity=".9"/><path d="M911 246h35l-5 7h-25Z" fill="#0D223A" opacity=".9"/>
+      <g class="sea-wave sea-wave-back"><path d="M756 284C782 263 809 263 835 284S888 305 914 284S967 263 993 284S1046 305 1072 284S1125 263 1151 284S1176 295 1182 286V420H756Z" fill="#1D607E" opacity=".92"/></g>
+      <g class="sea-wave sea-wave-mid"><path d="M752 311C774 294 798 294 820 311S864 328 886 311S930 294 952 311S996 328 1018 311S1062 294 1084 311S1128 328 1150 311S1174 302 1180 307V420H752Z" fill="#2A859E" opacity=".92"/></g>
+      <g class="sea-wave sea-wave-front"><path d="M758 345C780 325 807 325 829 345S878 365 900 345S949 325 971 345S1020 365 1042 345S1091 325 1113 345S1152 356 1178 340V420H758Z" fill="#48A8B6" opacity=".95"/></g>
+      <g class="sea-glints" fill="#FFE9B3"><ellipse cx="1036" cy="271" rx="18" ry="2.8" opacity=".55"/><ellipse cx="1048" cy="302" rx="24" ry="2.4" opacity=".42"/><ellipse cx="1031" cy="322" rx="12" ry="2" opacity=".4"/><ellipse cx="1061" cy="357" rx="16" ry="1.8" opacity=".26"/></g>
+    </g>`;
+
+    // 林间：清晨的太阳、远山、两棵框景的树、飞鸟和飘叶
+    out += `<g class="window-pane pane-forest">
+      <rect x="801" y="66" width="310" height="338" fill="url(#forestSky)"/>
+      <circle cx="979" cy="146" r="92" fill="url(#sunGlow)"/><circle cx="979" cy="146" r="30" fill="#FFF2BC"/><circle cx="969" cy="138" r="7" fill="#FFE7A1" opacity=".5"/>
+      <g class="forest-cloud" fill="#FFFFFF" opacity=".3"><ellipse cx="898" cy="111" rx="43" ry="12"/><ellipse cx="930" cy="103" rx="34" ry="15"/><ellipse cx="1050" cy="99" rx="34" ry="9"/><ellipse cx="1073" cy="106" rx="27" ry="9"/></g>
+      <path d="M801 269C849 231 892 244 938 236S1020 210 1066 225S1095 245 1111 244V405H801Z" fill="#80B7A0" opacity=".82"/>
+      <path d="M801 308C854 282 911 293 965 281S1048 257 1111 284V405H801Z" fill="#50977F"/>
+      <path d="M801 345C866 320 921 334 987 320S1057 312 1111 329V405H801Z" fill="#357965" opacity=".92"/>
+      <g class="forest-birds" fill="none" stroke="#3F5F5A" stroke-width="2.1" stroke-linecap="round"><path d="M947 173q7-7 14 0q7-7 14 0"/><path d="M1006 193q5-5 10 0q5-5 10 0"/><path d="M922 204q4-4 8 0q4-4 8 0"/></g>
+      <g class="forest-tree forest-tree-left">
+        <path d="M868 406C870 346 856 292 876 226L892 228C880 294 897 350 892 406Z" fill="#5D5A43"/>
+        <path d="M880 298C852 267 829 253 801 247M884 272C906 239 930 222 952 213" fill="none" stroke="#5D5A43" stroke-width="6" stroke-linecap="round"/>
+        <g class="forest-canopy"><circle cx="825" cy="186" r="43" fill="#4A9173"/><circle cx="866" cy="153" r="49" fill="#66A985"/><circle cx="912" cy="184" r="47" fill="#559D7B"/><circle cx="854" cy="220" r="39" fill="#79B993"/><circle cx="908" cy="226" r="28" fill="#68AB85"/><circle cx="832" cy="146" r="27" fill="#80BC95"/></g>
+      </g>
+      <g class="forest-tree forest-tree-right">
+        <path d="M1082 406C1078 351 1096 294 1071 226L1088 222C1103 289 1092 346 1102 406Z" fill="#565942"/>
+        <path d="M1081 288C1100 250 1112 225 1123 208" fill="none" stroke="#565942" stroke-width="5.5" stroke-linecap="round"/>
+        <g class="forest-canopy forest-canopy-right"><circle cx="1070" cy="168" r="45" fill="#4D9578"/><circle cx="1110" cy="195" r="41" fill="#64A887"/><circle cx="1051" cy="210" r="35" fill="#74B58E"/><circle cx="1091" cy="139" r="33" fill="#3F876E"/><circle cx="1079" cy="229" r="24" fill="#8BC49A"/></g>
+      </g>
+      <g class="forest-leaf forest-leaf-one"><ellipse cx="1047" cy="153" rx="5" ry="2.2" fill="#D6DD86" transform="rotate(-25 1047 153)"/></g>
+      <g class="forest-leaf forest-leaf-two"><ellipse cx="1018" cy="118" rx="4" ry="1.8" fill="#B8D38A" transform="rotate(22 1018 118)"/></g>
+      <g class="forest-leaf forest-leaf-three"><ellipse cx="1062" cy="205" rx="4.5" ry="2" fill="#E5D58B" transform="rotate(-40 1062 205)"/></g>
+      <circle class="forest-pollen" cx="962" cy="236" r="1.8" fill="#FFF4B8"/><circle class="forest-pollen" cx="1009" cy="272" r="1.4" fill="#FFF8CC"/><circle class="forest-pollen" cx="931" cy="294" r="1.3" fill="#FFF2AE"/>
+    </g>`;
+
+    // 咖啡馆：暖色壁灯、CAFE 小招牌和漂浮的暖光斑
+    out += `<g class="window-pane pane-cafe">
+      <rect x="801" y="66" width="310" height="338" fill="url(#cafeView)"/>
+      <circle cx="965" cy="203" r="154" fill="url(#cafeGlow)"/>
+      <g class="cafe-bokeh" fill="#FFD890"><circle cx="846" cy="120" r="15" opacity=".2"/><circle cx="870" cy="228" r="9" opacity=".24"/><circle cx="908" cy="190" r="7" opacity=".19"/><circle cx="930" cy="268" r="17" opacity=".17"/><circle cx="1002" cy="205" r="8" opacity=".22"/><circle cx="1045" cy="261" r="13" opacity=".17"/><circle cx="1077" cy="137" r="11" opacity=".16"/><circle cx="1103" cy="226" r="16" opacity=".2"/><circle cx="1088" cy="300" r="7" opacity=".22"/><circle cx="846" cy="293" r="11" opacity=".16"/><circle cx="924" cy="133" r="4.5" opacity=".28"/><circle cx="1021" cy="108" r="6" opacity=".17"/></g>
+      <g class="cafe-shelves" fill="#3B2029" opacity=".52"><path d="M801 322C852 302 892 318 943 304S1030 283 1081 300S1104 307 1111 303V405H801Z"/><rect x="831" y="289" width="19" height="27" rx="3"/><rect x="855" y="277" width="16" height="39" rx="3"/><rect x="1023" y="280" width="18" height="29" rx="3"/><rect x="1046" y="273" width="15" height="36" rx="3"/></g>
+      <g class="cafe-lamp cafe-lamp-left"><path d="M866 66V139" stroke="#352027" stroke-width="2.8"/><path d="M841 162Q866 124 891 162Z" fill="#8A4B4B" stroke="#3D2029" stroke-width="1.8" stroke-linejoin="round"/><circle cx="866" cy="167" r="8" fill="#FFE39A"/><circle cx="866" cy="163" r="31" fill="url(#bulbGlow)" opacity=".8"/></g>
+      <g class="cafe-lamp cafe-lamp-right"><path d="M1062 66V163" stroke="#352027" stroke-width="2.8"/><path d="M1041 183Q1062 150 1083 183Z" fill="#9A5A4C" stroke="#3D2029" stroke-width="1.8" stroke-linejoin="round"/><circle cx="1062" cy="188" r="7" fill="#FFE39A"/><circle cx="1062" cy="184" r="28" fill="url(#bulbGlow)" opacity=".8"/></g>
+      <g class="cafe-sign"><rect x="920" y="91" width="112" height="42" rx="11" fill="#2B1920" stroke="#F0BA76" stroke-width="1.8" opacity=".92"/><text x="976" y="121" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" letter-spacing="4" fill="#FFE3A8">CAFÉ</text></g>
+      <g class="cafe-aroma" fill="none" stroke="#FFF0D8" stroke-width="1.8" stroke-linecap="round" opacity=".32"><path d="M936 242c-7-10 7-15 0-26M949 247c-6-8 6-13 0-21M961 241c-7-10 7-15 0-25"/></g>
+    </g>`;
+
+    // 柔白：浅蓝晨光、缓慢漂移的云和轻轻飘过的蒲公英
+    out += `<g class="window-pane pane-white">
+      <rect x="801" y="66" width="310" height="338" fill="url(#softSky)"/>
+      <circle cx="1024" cy="137" r="91" fill="url(#softSunGlow)"/><circle cx="1024" cy="137" r="27" fill="#FFFDF2" opacity=".92"/>
+      <g class="soft-cloud soft-cloud-one" fill="#FFFFFF"><ellipse cx="886" cy="147" rx="45" ry="13" opacity=".52"/><ellipse cx="915" cy="137" rx="32" ry="17" opacity=".48"/><ellipse cx="852" cy="140" rx="23" ry="11" opacity=".47"/></g>
+      <g class="soft-cloud soft-cloud-two" fill="#FFFFFF"><ellipse cx="950" cy="223" rx="54" ry="12" opacity=".37"/><ellipse cx="983" cy="214" rx="29" ry="13" opacity=".33"/><ellipse cx="917" cy="218" rx="26" ry="10" opacity=".32"/></g>
+      <g class="soft-cloud soft-cloud-three" fill="#FFFFFF"><ellipse cx="1104" cy="183" rx="29" ry="9" opacity=".36"/><ellipse cx="1081" cy="177" rx="19" ry="10" opacity=".31"/></g>
+      <path d="M801 304C855 271 904 286 953 275S1030 250 1111 286V405H801Z" fill="#B8D6D8" opacity=".72"/>
+      <path d="M801 337C857 311 915 317 973 306S1050 293 1111 316V405H801Z" fill="#D4E7E3" opacity=".85"/>
+      <g class="dandelion" fill="#FFFEF8"><circle cx="997" cy="165" r="2"/><path d="M997 165l-7-6M997 165l1-9M997 165l7-5" fill="none" stroke="#FFFEF8" stroke-width="1" opacity=".72"/></g>
+      <g class="dandelion dandelion-two" fill="#FFFEF8"><circle cx="1032" cy="261" r="1.7"/><path d="M1032 261l-6-5M1032 261l2-8M1032 261l6-4" fill="none" stroke="#FFFEF8" stroke-width=".9" opacity=".7"/></g>
+    </g>`;
     return out;
   }
 
@@ -290,8 +371,59 @@
     return out;
   }
 
+  function ambientEffects() {
+    let out = '';
+
+    out += `<g class="ambient-layer layer-waves">
+      <rect width="1200" height="760" fill="url(#wavesRoomGlow)"/>
+    </g>`;
+
+    out += `<g class="ambient-layer layer-forest">
+      <rect width="1200" height="760" fill="url(#forestRoomGlow)"/>
+      <g class="forest-rays"><polygon points="884 124 1099 111 618 505 290 505" fill="url(#forestRay)" opacity=".48"/><polygon points="1034 132 1108 124 823 505 613 505" fill="url(#forestRay)" opacity=".38"/></g>
+      <g class="forest-motes" fill="#FFF3B5"><circle cx="725" cy="184" r="2.2" opacity=".55"/><circle cx="797" cy="263" r="1.6" opacity=".48"/><circle cx="533" cy="235" r="1.8" opacity=".4"/><circle cx="629" cy="302" r="1.4" opacity=".42"/><circle cx="469" cy="196" r="1.5" opacity=".34"/><circle cx="1011" cy="320" r="1.7" opacity=".38"/></g>
+    </g>`;
+
+    out += `<g class="ambient-layer layer-cafe">
+      <rect width="1200" height="760" fill="url(#cafeRoomGlow)"/>
+      <g class="room-bokeh" fill="#FFE2A5"><circle cx="710" cy="166" r="3" opacity=".46"/><circle cx="753" cy="225" r="2" opacity=".38"/><circle cx="684" cy="267" r="2.4" opacity=".32"/><circle cx="1108" cy="305" r="2.6" opacity=".4"/><circle cx="1024" cy="291" r="1.8" opacity=".36"/><circle cx="552" cy="151" r="2" opacity=".28"/></g>
+    </g>`;
+
+    out += `<g class="ambient-layer layer-white">
+      <rect width="1200" height="760" fill="url(#whiteRoomGlow)"/>
+      <g class="curtain curtain-left" fill="#FFFDF5"><path d="M786 61C805 65 814 87 813 113C811 155 819 186 815 221C811 259 821 298 815 340C811 374 810 400 796 418C783 407 783 376 779 348C773 311 785 275 778 240C772 203 781 170 776 137C772 108 778 81 786 61Z" opacity=".43"/><path d="M790 74C787 132 797 173 789 229S790 323 790 366M801 78C798 139 806 184 800 245S803 320 799 357" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".47"/></g>
+      <g class="curtain curtain-right" fill="#FFFDF5"><path d="M1126 61C1107 65 1098 87 1099 113C1101 155 1093 186 1097 221C1101 259 1091 298 1097 340C1101 374 1102 400 1116 418C1129 407 1129 376 1133 348C1139 311 1127 275 1134 240C1140 203 1131 170 1136 137C1140 108 1134 81 1126 61Z" opacity=".43"/><path d="M1122 74C1125 132 1115 173 1123 229S1122 323 1122 366M1111 78C1114 139 1106 184 1112 245S1109 320 1113 357" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".47"/></g>
+      <g class="room-seeds" fill="#FFFFFF"><circle cx="689" cy="253" r="2.2"/><circle cx="610" cy="312" r="1.6"/><circle cx="439" cy="241" r="1.8"/><circle cx="345" cy="297" r="1.4"/><circle cx="781" cy="319" r="1.5"/><circle cx="532" cy="337" r="1.7"/></g>
+    </g>`;
+
+    out += `<g class="ambient-layer layer-fire">
+      <rect width="1200" height="760" fill="url(#fireRoomGlow)"/>
+      <ellipse cx="415" cy="222" rx="230" ry="160" fill="url(#hearthGlow)"/>
+      <g class="wall-hearth">
+        <ellipse cx="415" cy="283" rx="116" ry="9" fill="#633021" opacity=".23"/>
+        <rect x="284" y="120" width="262" height="24" rx="9" fill="#8D553C"/>
+        <rect x="291" y="123" width="248" height="5" rx="2.5" fill="#D0926D" opacity=".68"/>
+        <rect x="298" y="142" width="234" height="11" rx="5" fill="#73432F"/>
+        <rect x="305" y="148" width="220" height="128" rx="22" fill="#B97958"/>
+        <path d="M322 167h70M412 162h90M318 185h34M493 185h23M317 205h29M498 205h20M317 227h19M504 227h14M317 249h10M516 249h5" fill="none" stroke="#E0AB84" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+        <rect x="300" y="267" width="230" height="17" rx="7" fill="#8F5A42"/>
+        <rect x="308" y="269" width="214" height="3" rx="1.5" fill="#D49A73" opacity=".5"/>
+        <path d="M350 277V215C350 181 379 156 415 156C451 156 480 181 480 215V277Z" fill="#5A3428"/>
+        <path d="M361 277V216C361 189 384 167 415 167C446 167 469 189 469 216V277Z" fill="#211416"/>
+        <ellipse cx="415" cy="268" rx="46" ry="14" fill="#FF8C3E" opacity=".26"/>
+        <g class="flames"><path class="flame flame-outer" d="M374 273C358 250 378 229 390 204C391 226 405 234 401 249C416 239 419 211 414 193C436 218 442 240 435 255C447 247 453 236 451 224C468 242 466 260 458 273Z" fill="#FF823B"/><path class="flame flame-mid" d="M384 273C374 254 391 239 400 219C401 238 413 241 409 253C423 245 427 232 424 217C440 235 443 251 436 263C446 257 450 250 450 241C459 251 459 265 453 273Z" fill="#FFC451"/><path class="flame flame-core" d="M398 273C391 259 404 250 410 234C412 248 422 250 420 258C428 254 431 250 432 244C438 252 438 264 431 273Z" fill="#FFF1A9"/></g>
+        <g class="hearth-logs"><rect x="371" y="264" width="89" height="16" rx="8" fill="#5A2F23" transform="rotate(5 415 272)"/><rect x="375" y="268" width="82" height="14" rx="7" fill="#75412B" transform="rotate(-8 416 275)"/><path d="M385 273c16-3 43-2 60 1" fill="none" stroke="#B56B45" stroke-width="1.5" stroke-linecap="round" opacity=".65"/><circle cx="444" cy="269" r="2" fill="#FFD675" opacity=".8"/></g>
+        <g class="hearth-sparks" fill="#FFE199"><circle cx="390" cy="244" r="1.5"/><circle cx="430" cy="226" r="1.2"/><circle cx="447" cy="251" r="1.4"/><circle cx="411" cy="212" r="1.1"/></g>
+      </g>
+      <g class="room-embers" fill="#FFD078"><circle cx="342" cy="235" r="2" style="--dx:-12px;--dur:5.1s;animation-delay:-.7s"/><circle cx="370" cy="206" r="1.6" style="--dx:13px;--dur:4.5s;animation-delay:-2.4s"/><circle cx="390" cy="187" r="2.2" style="--dx:-6px;--dur:5.8s;animation-delay:-4.1s"/><circle cx="425" cy="178" r="1.5" style="--dx:16px;--dur:4.9s;animation-delay:-1.6s"/><circle cx="458" cy="196" r="2.3" style="--dx:-9px;--dur:6.1s;animation-delay:-3.2s"/><circle cx="482" cy="214" r="1.7" style="--dx:10px;--dur:5.4s;animation-delay:-.2s"/><circle cx="505" cy="238" r="1.4" style="--dx:-8px;--dur:4.7s;animation-delay:-2.9s"/><circle cx="321" cy="246" r="1.6" style="--dx:-14px;--dur:5.6s;animation-delay:-4.8s"/></g>
+    </g>`;
+    return out;
+  }
+
   function roomBase() {
     return `
+      <title id="roomTitle">雨夜自习室</title>
+      <desc id="roomDesc">一间暖色的书房，窗外下着夜雨。六位小人在书桌前安静学习，你的小人也坐在屋里。</desc>
       <defs>
         <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#F8EAD5"/><stop offset=".62" stop-color="#F3DFC4"/><stop offset="1" stop-color="#EACCA9"/>
@@ -314,6 +446,21 @@
         <radialGradient id="roomWarmth" cx=".62" cy=".28" r=".68">
           <stop offset="0" stop-color="#FFE9AF" stop-opacity=".26"/><stop offset=".55" stop-color="#FFD895" stop-opacity=".08"/><stop offset="1" stop-color="#7C533A" stop-opacity=".12"/>
         </radialGradient>
+        <linearGradient id="fireSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241F49"/><stop offset=".54" stop-color="#573C63"/><stop offset="1" stop-color="#C27A6E"/></linearGradient>
+        <linearGradient id="seaSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A1B3D"/><stop offset=".55" stop-color="#1C4069"/><stop offset="1" stop-color="#6A97AA"/></linearGradient>
+        <linearGradient id="forestSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EBFCE"/><stop offset=".55" stop-color="#BFE0D6"/><stop offset="1" stop-color="#F6E7BC"/></linearGradient>
+        <radialGradient id="sunGlow"><stop offset="0" stop-color="#FFF5B8" stop-opacity=".92"/><stop offset=".45" stop-color="#FFEBA0" stop-opacity=".35"/><stop offset="1" stop-color="#FFF0B0" stop-opacity="0"/></radialGradient>
+        <linearGradient id="cafeView" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#31202E"/><stop offset=".45" stop-color="#7B4449"/><stop offset="1" stop-color="#D88C5C"/></linearGradient>
+        <radialGradient id="cafeGlow"><stop offset="0" stop-color="#FFD68A" stop-opacity=".68"/><stop offset=".52" stop-color="#F5A86D" stop-opacity=".24"/><stop offset="1" stop-color="#F5A86D" stop-opacity="0"/></radialGradient>
+        <linearGradient id="softSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9CDDF"/><stop offset=".58" stop-color="#D6E9ED"/><stop offset="1" stop-color="#F8F0E5"/></linearGradient>
+        <radialGradient id="softSunGlow"><stop offset="0" stop-color="#FFFDF2" stop-opacity=".85"/><stop offset=".46" stop-color="#FFF9E9" stop-opacity=".25"/><stop offset="1" stop-color="#FFF9E9" stop-opacity="0"/></radialGradient>
+        <radialGradient id="wavesRoomGlow" cx=".82" cy=".27" r=".88"><stop offset="0" stop-color="#76BEDC" stop-opacity=".27"/><stop offset=".55" stop-color="#5A8CAE" stop-opacity=".1"/><stop offset="1" stop-color="#2B4162" stop-opacity=".08"/></radialGradient>
+        <radialGradient id="forestRoomGlow" cx=".81" cy=".27" r=".94"><stop offset="0" stop-color="#FFF1A9" stop-opacity=".31"/><stop offset=".46" stop-color="#D8E5A7" stop-opacity=".13"/><stop offset=".82" stop-color="#93C2A3" stop-opacity=".06"/><stop offset="1" stop-color="#69A38C" stop-opacity=".05"/></radialGradient>
+        <radialGradient id="cafeRoomGlow" cx=".8" cy=".3" r=".9"><stop offset="0" stop-color="#FFD28D" stop-opacity=".3"/><stop offset=".48" stop-color="#F0AE87" stop-opacity=".14"/><stop offset="1" stop-color="#B75E67" stop-opacity=".08"/></radialGradient>
+        <radialGradient id="whiteRoomGlow" cx=".82" cy=".29" r=".98"><stop offset="0" stop-color="#F3FCFF" stop-opacity=".35"/><stop offset=".5" stop-color="#D7ECF7" stop-opacity=".17"/><stop offset="1" stop-color="#BFD9E8" stop-opacity=".09"/></radialGradient>
+        <radialGradient id="fireRoomGlow" cx=".35" cy=".31" r=".9"><stop offset="0" stop-color="#FFB259" stop-opacity=".3"/><stop offset=".42" stop-color="#FF9F5D" stop-opacity=".14"/><stop offset=".78" stop-color="#E57C61" stop-opacity=".07"/><stop offset="1" stop-color="#9D5057" stop-opacity=".06"/></radialGradient>
+        <radialGradient id="hearthGlow"><stop offset="0" stop-color="#FFC16D" stop-opacity=".55"/><stop offset=".55" stop-color="#FF9C53" stop-opacity=".17"/><stop offset="1" stop-color="#FF9C53" stop-opacity="0"/></radialGradient>
+        <linearGradient id="forestRay" gradientUnits="userSpaceOnUse" x1="1090" y1="105" x2="380" y2="500"><stop offset="0" stop-color="#FFF8D7" stop-opacity=".92"/><stop offset=".62" stop-color="#FFF5C7" stop-opacity=".35"/><stop offset="1" stop-color="#FFF5C7" stop-opacity="0"/></linearGradient>
         <linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#E2B282"/><stop offset="1" stop-color="#C68B60"/>
         </linearGradient>
@@ -336,6 +483,7 @@
       ${wallDecor()}
       ${shelfBack()}
       ${plants()}
+      ${ambientEffects()}
       <rect width="1200" height="760" fill="url(#roomWarmth)" pointer-events="none"/>
       <g id="seatsLayer"></g>
     `;

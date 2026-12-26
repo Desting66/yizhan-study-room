@@ -81,19 +81,19 @@
     <main class="layout">
       <section class="room-card" aria-label="雨夜书房">
         <div class="room-stage" id="roomStage">
-          <svg id="roomSvg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="roomTitle roomDesc">
+          <svg id="roomSvg" data-ambient="rain" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="roomTitle roomDesc">
             <title id="roomTitle">一盏书屋的雨夜自习室</title>
             <desc id="roomDesc">一间暖色的书房，窗外下着夜雨。六位小人在各自的书桌前安静学习，你的小人也在屋里。</desc>
           </svg>
           <div class="room-chip" aria-hidden="true">
             <span class="room-chip-dot"></span>
-            <span>一盏书屋 · 雨夜场</span>
+            <span id="roomSceneLabel">一盏书屋 · 雨夜场</span>
             <i></i>
             <span id="roomPresence">7 人在座</span>
           </div>
           <div class="room-caption" aria-hidden="true">
             <span class="caption-line"></span>
-            今晚的灯，为你留着
+            <span id="roomCaptionText">今晚的灯，为你留着</span>
           </div>
         </div>
       </section>

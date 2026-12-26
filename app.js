@@ -20,12 +20,39 @@
     cafe: '咖啡店的低声絮语里，偶尔有杯碟轻碰。',
     white: '柔柔的白噪音铺开了，把杂念盖住一点。'
   };
+  const ROOM_THEMES = {
+    rain: {
+      name: '雨夜自习室', label: '雨夜场', caption: '今晚的灯，为你留着',
+      desc: '一间暖色的书房，窗外下着夜雨。六位小人在书桌前安静学习，你的小人也坐在屋里。'
+    },
+    fire: {
+      name: '炉火自习室', label: '炉火场', caption: '炉火噼啪，把夜烘得软软的',
+      desc: '暖色的书房里，墙上的壁炉跳着橘色的火焰，窗外飘着细细的小雪。'
+    },
+    waves: {
+      name: '听海自习室', label: '听海场', caption: '潮汐慢慢，陪你坐一会儿',
+      desc: '月光洒在海面，远处有一叶小帆，海浪一层层漫上来又退去。'
+    },
+    forest: {
+      name: '林间自习室', label: '林间场', caption: '风穿过树叶，鸟在远处应和',
+      desc: '清晨的阳光穿过两棵树的绿荫，洒下几条暖暖的光，林间有小鸟和飘叶。'
+    },
+    cafe: {
+      name: '咖啡馆自习室', label: '咖啡馆', caption: '杯碟轻碰，暖灯留在这张桌边',
+      desc: '窗里是暖黄色的壁灯、CAFÉ 小招牌和柔和的暖光斑，像一间安静的咖啡馆。'
+    },
+    white: {
+      name: '柔白自习室', label: '柔白场', caption: '风声轻轻，把心放安静',
+      desc: '浅蓝的晨光穿过白纱帘，几朵云和蒲公英被微风轻轻吹过窗前。'
+    }
+  };
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
   const els = {
     roomSvg: $('#roomSvg'),
     seatsLayer: null,
+    roomStage: $('#roomStage'),
     sidePanel: $('#sidePanel'),
     idleView: $('#idleView'),
     activeView: $('#activeView'),
@@ -48,6 +75,8 @@
     pauseBtnText: $('#pauseBtnText'),
     endBtn: $('#endBtn'),
     focusFootText: $('#focusFootText'),
+    roomSceneLabel: $('#roomSceneLabel'),
+    roomCaptionText: $('#roomCaptionText'),
     todayTop: $('#todayTop'),
     statToday: $('#statToday'),
     statStreak: $('#statStreak'),
@@ -821,6 +850,19 @@
     if (ok && state.settings.sound !== 'off') Sound.start(state.settings.sound, state.settings.volume);
   }
 
+  function applyRoomTheme(kind) {
+    const themeKey = ROOM_THEMES[kind] ? kind : 'rain';
+    const theme = ROOM_THEMES[themeKey];
+    if (els.roomSvg) els.roomSvg.dataset.ambient = themeKey;
+    if (els.roomStage) els.roomStage.dataset.ambient = themeKey;
+    if (els.roomSceneLabel) els.roomSceneLabel.textContent = `一盏书屋 · ${theme.label}`;
+    if (els.roomCaptionText) els.roomCaptionText.textContent = theme.caption;
+    const title = document.getElementById('roomTitle');
+    const desc = document.getElementById('roomDesc');
+    if (title) title.textContent = theme.name;
+    if (desc) desc.textContent = theme.desc;
+  }
+
   function syncSoundButton() {
     const on = state.settings.sound !== 'off';
     els.soundBtn.classList.toggle('is-on', on);
@@ -828,6 +870,8 @@
     const currentName = SOUND_NAMES[state.settings.sound] || '雨夜';
     const nextName = SOUND_NAMES[state.settings.lastSound] || '雨夜';
     els.soundBtn.title = on ? `环境音：${currentName}（点击关闭）` : `环境音：关（点击开启${nextName}）`;
+    // 安静时保留默认的雨夜书屋；选了环境音，就让房间背景和音色保持同一主题。
+    applyRoomTheme(state.settings.sound === 'off' ? 'rain' : state.settings.sound);
   }
 
   function startFocus(taskRaw, minutes) {
@@ -1819,6 +1863,8 @@
     els.soundOptions.addEventListener('change', () => {
       const checked = $('input[name="ambient"]:checked');
       lastSelectedSound = checked ? checked.value : 'off';
+      // 设置里换声音时立即预览对应的书房；取消设置会在 close 时随已保存音色恢复。
+      applyRoomTheme(lastSelectedSound === 'off' ? 'rain' : lastSelectedSound);
       if (lastSelectedSound === 'off') {
         Sound.stop();
       } else {
