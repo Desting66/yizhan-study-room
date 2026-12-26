@@ -947,6 +947,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 #roomSvg[data-ambient="forest"] .pane-forest,
 #roomSvg[data-ambient="cafe"] .pane-cafe,
 #roomSvg[data-ambient="white"] .pane-white { display: inline; }
+#roomSvg[data-ambient="fire"] .window-main { display: none; }
 #roomSvg .ambient-layer { display: none; pointer-events: none; }
 #roomSvg[data-ambient="fire"] .layer-fire,
 #roomSvg[data-ambient="waves"] .layer-waves,

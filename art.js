@@ -174,7 +174,7 @@
   }
 
   function windowArt() {
-    let out = '';
+    let out = '<g class="window-main">';
     // 窗框与玻璃
     out += '<rect x="779" y="44" width="354" height="380" rx="76" fill="#EAD1B0" opacity=".85"/>';
     out += '<rect x="790" y="55" width="332" height="360" rx="68" fill="#FFF2D9"/>';
@@ -226,6 +226,7 @@
     out += '<path d="M823 389h26v16c0 3-2 5-5 5h-16c-3 0-5-2-5-5Z" fill="#F5D7B7"/>';
     out += '<path d="M849 394h5c7 0 7 10 0 10h-6" fill="none" stroke="#F5D7B7" stroke-width="3.2"/>';
     out += '<path class="steam steam-one" d="M831 383c-4-5 4-8 0-14"/><path class="steam steam-two" d="M839 382c-4-5 4-8 0-14"/>';
+    out += '</g>';
     out += '</g>';
     return out;
   }
@@ -398,24 +399,32 @@
 
     out += `<g class="ambient-layer layer-fire">
       <rect width="1200" height="760" fill="url(#fireRoomGlow)"/>
-      <ellipse cx="415" cy="222" rx="230" ry="160" fill="url(#hearthGlow)"/>
-      <g class="wall-hearth">
-        <ellipse cx="415" cy="283" rx="116" ry="9" fill="#633021" opacity=".23"/>
-        <rect x="284" y="120" width="262" height="24" rx="9" fill="#8D553C"/>
-        <rect x="291" y="123" width="248" height="5" rx="2.5" fill="#D0926D" opacity=".68"/>
-        <rect x="298" y="142" width="234" height="11" rx="5" fill="#73432F"/>
-        <rect x="305" y="148" width="220" height="128" rx="22" fill="#B97958"/>
-        <path d="M322 167h70M412 162h90M318 185h34M493 185h23M317 205h29M498 205h20M317 227h19M504 227h14M317 249h10M516 249h5" fill="none" stroke="#E0AB84" stroke-width="2" stroke-linecap="round" opacity=".45"/>
-        <rect x="300" y="267" width="230" height="17" rx="7" fill="#8F5A42"/>
-        <rect x="308" y="269" width="214" height="3" rx="1.5" fill="#D49A73" opacity=".5"/>
-        <path d="M350 277V215C350 181 379 156 415 156C451 156 480 181 480 215V277Z" fill="#5A3428"/>
-        <path d="M361 277V216C361 189 384 167 415 167C446 167 469 189 469 216V277Z" fill="#211416"/>
-        <ellipse cx="415" cy="268" rx="46" ry="14" fill="#FF8C3E" opacity=".26"/>
-        <g class="flames"><path class="flame flame-outer" d="M374 273C358 250 378 229 390 204C391 226 405 234 401 249C416 239 419 211 414 193C436 218 442 240 435 255C447 247 453 236 451 224C468 242 466 260 458 273Z" fill="#FF823B"/><path class="flame flame-mid" d="M384 273C374 254 391 239 400 219C401 238 413 241 409 253C423 245 427 232 424 217C440 235 443 251 436 263C446 257 450 250 450 241C459 251 459 265 453 273Z" fill="#FFC451"/><path class="flame flame-core" d="M398 273C391 259 404 250 410 234C412 248 422 250 420 258C428 254 431 250 432 244C438 252 438 264 431 273Z" fill="#FFF1A9"/></g>
-        <g class="hearth-logs"><rect x="371" y="264" width="89" height="16" rx="8" fill="#5A2F23" transform="rotate(5 415 272)"/><rect x="375" y="268" width="82" height="14" rx="7" fill="#75412B" transform="rotate(-8 416 275)"/><path d="M385 273c16-3 43-2 60 1" fill="none" stroke="#B56B45" stroke-width="1.5" stroke-linecap="round" opacity=".65"/><circle cx="444" cy="269" r="2" fill="#FFD675" opacity=".8"/></g>
-        <g class="hearth-sparks" fill="#FFE199"><circle cx="390" cy="244" r="1.5"/><circle cx="430" cy="226" r="1.2"/><circle cx="447" cy="251" r="1.4"/><circle cx="411" cy="212" r="1.1"/></g>
+      <ellipse cx="1072" cy="336" rx="252" ry="225" fill="url(#hearthGlow)"/>
+      <g class="hearth-main">
+        <ellipse cx="1074" cy="497" rx="125" ry="11" fill="#532A21" opacity=".26"/>
+        <!-- 烟道从顶边接下来，壁炉主体一路落到地板 -->
+        <path d="M1038 0H1112V194H1038Z" fill="url(#hearthBrick)"/>
+        <path d="M1038 0H1112V194H1038Z" fill="none" stroke="#6D3D2F" stroke-width="2" opacity=".38"/>
+        <path d="M1046 21h59M1046 43h59M1046 65h59M1046 87h59M1046 109h59M1046 131h59M1046 153h59M1046 175h59" fill="none" stroke="#E7B18B" stroke-width="1.4" opacity=".35"/>
+        <rect x="948" y="190" width="254" height="27" rx="9" fill="#8A523A"/>
+        <rect x="956" y="193" width="238" height="5.5" rx="2.75" fill="#D2936E" opacity=".68"/>
+        <rect x="963" y="214" width="224" height="17" rx="6" fill="#6D3E2D"/>
+        <rect x="981" y="229" width="190" height="251" rx="22" fill="url(#hearthBrick)"/>
+        <rect x="987" y="235" width="178" height="239" rx="18" fill="none" stroke="#E2AC86" stroke-width="1.6" opacity=".38"/>
+        <path d="M994 254h44M1058 250h93M990 278h25M1143 276h16M989 304h19M1145 304h15M990 329h10M1151 329h8M1010 355h6M1136 355h6M1010 381h6M1136 381h6M1010 407h6M1136 407h6M1010 433h6M1136 433h6M1010 458h6M1136 458h6" fill="none" stroke="#E5B18C" stroke-width="1.8" stroke-linecap="round" opacity=".36"/>
+        <path d="M1010 470V333C1010 285 1038 254 1076 254C1114 254 1142 285 1142 333V470Z" fill="#603628"/>
+        <path d="M1020 469V334C1020 292 1045 265 1076 265C1107 265 1132 292 1132 334V469Z" fill="#211416"/>
+        <ellipse cx="1076" cy="455" rx="48" ry="15" fill="#FF8C3E" opacity=".28"/>
+        <g class="flames" transform="translate(661 192)"><path class="flame flame-outer" d="M374 273C358 250 378 229 390 204C391 226 405 234 401 249C416 239 419 211 414 193C436 218 442 240 435 255C447 247 453 236 451 224C468 242 466 260 458 273Z" fill="#FF823B"/><path class="flame flame-mid" d="M384 273C374 254 391 239 400 219C401 238 413 241 409 253C423 245 427 232 424 217C440 235 443 251 436 263C446 257 450 250 450 241C459 251 459 265 453 273Z" fill="#FFC451"/><path class="flame flame-core" d="M398 273C391 259 404 250 410 234C412 248 422 250 420 258C428 254 431 250 432 244C438 252 438 264 431 273Z" fill="#FFF1A9"/></g>
+        <g class="hearth-logs" transform="translate(661 190)"><rect x="371" y="264" width="89" height="16" rx="8" fill="#5A2F23" transform="rotate(5 415 272)"/><rect x="375" y="268" width="82" height="14" rx="7" fill="#75412B" transform="rotate(-8 416 275)"/><path d="M385 273c16-3 43-2 60 1" fill="none" stroke="#B56B45" stroke-width="1.5" stroke-linecap="round" opacity=".65"/><circle cx="444" cy="269" r="2" fill="#FFD675" opacity=".8"/></g>
+        <g class="hearth-sparks" fill="#FFE199" transform="translate(661 188)"><circle cx="390" cy="244" r="1.5"/><circle cx="430" cy="226" r="1.2"/><circle cx="447" cy="251" r="1.4"/><circle cx="411" cy="212" r="1.1"/></g>
+        <!-- 壁炉台与落地底座 -->
+        <rect x="964" y="470" width="226" height="18" rx="7" fill="#8F5A42"/>
+        <rect x="972" y="472" width="210" height="3" rx="1.5" fill="#DCA27C" opacity=".58"/>
+        <rect x="979" y="479" width="196" height="23" rx="6" fill="#7E4A36"/>
+        <rect x="987" y="482" width="180" height="4" rx="2" fill="#B67D5D" opacity=".55"/>
       </g>
-      <g class="room-embers" fill="#FFD078"><circle cx="342" cy="235" r="2" style="--dx:-12px;--dur:5.1s;animation-delay:-.7s"/><circle cx="370" cy="206" r="1.6" style="--dx:13px;--dur:4.5s;animation-delay:-2.4s"/><circle cx="390" cy="187" r="2.2" style="--dx:-6px;--dur:5.8s;animation-delay:-4.1s"/><circle cx="425" cy="178" r="1.5" style="--dx:16px;--dur:4.9s;animation-delay:-1.6s"/><circle cx="458" cy="196" r="2.3" style="--dx:-9px;--dur:6.1s;animation-delay:-3.2s"/><circle cx="482" cy="214" r="1.7" style="--dx:10px;--dur:5.4s;animation-delay:-.2s"/><circle cx="505" cy="238" r="1.4" style="--dx:-8px;--dur:4.7s;animation-delay:-2.9s"/><circle cx="321" cy="246" r="1.6" style="--dx:-14px;--dur:5.6s;animation-delay:-4.8s"/></g>
+      <g class="room-embers" fill="#FFD078"><circle cx="1025" cy="355" r="2" style="--dx:-12px;--dur:5.1s;animation-delay:-.7s"/><circle cx="1048" cy="322" r="1.6" style="--dx:13px;--dur:4.5s;animation-delay:-2.4s"/><circle cx="1081" cy="308" r="2.2" style="--dx:-6px;--dur:5.8s;animation-delay:-4.1s"/><circle cx="1110" cy="326" r="1.5" style="--dx:16px;--dur:4.9s;animation-delay:-1.6s"/><circle cx="1134" cy="350" r="2.3" style="--dx:-9px;--dur:6.1s;animation-delay:-3.2s"/><circle cx="1125" cy="286" r="1.7" style="--dx:10px;--dur:5.4s;animation-delay:-.2s"/><circle cx="1060" cy="278" r="1.4" style="--dx:-8px;--dur:4.7s;animation-delay:-2.9s"/><circle cx="1142" cy="322" r="1.6" style="--dx:-14px;--dur:5.6s;animation-delay:-4.8s"/></g>
     </g>`;
     return out;
   }
@@ -458,7 +467,8 @@
         <radialGradient id="forestRoomGlow" cx=".81" cy=".27" r=".94"><stop offset="0" stop-color="#FFF1A9" stop-opacity=".31"/><stop offset=".46" stop-color="#D8E5A7" stop-opacity=".13"/><stop offset=".82" stop-color="#93C2A3" stop-opacity=".06"/><stop offset="1" stop-color="#69A38C" stop-opacity=".05"/></radialGradient>
         <radialGradient id="cafeRoomGlow" cx=".8" cy=".3" r=".9"><stop offset="0" stop-color="#FFD28D" stop-opacity=".3"/><stop offset=".48" stop-color="#F0AE87" stop-opacity=".14"/><stop offset="1" stop-color="#B75E67" stop-opacity=".08"/></radialGradient>
         <radialGradient id="whiteRoomGlow" cx=".82" cy=".29" r=".98"><stop offset="0" stop-color="#F3FCFF" stop-opacity=".35"/><stop offset=".5" stop-color="#D7ECF7" stop-opacity=".17"/><stop offset="1" stop-color="#BFD9E8" stop-opacity=".09"/></radialGradient>
-        <radialGradient id="fireRoomGlow" cx=".35" cy=".31" r=".9"><stop offset="0" stop-color="#FFB259" stop-opacity=".3"/><stop offset=".42" stop-color="#FF9F5D" stop-opacity=".14"/><stop offset=".78" stop-color="#E57C61" stop-opacity=".07"/><stop offset="1" stop-color="#9D5057" stop-opacity=".06"/></radialGradient>
+        <radialGradient id="fireRoomGlow" cx=".89" cy=".43" r=".88"><stop offset="0" stop-color="#FFB259" stop-opacity=".32"/><stop offset=".42" stop-color="#FF9F5D" stop-opacity=".15"/><stop offset=".78" stop-color="#E57C61" stop-opacity=".07"/><stop offset="1" stop-color="#9D5057" stop-opacity=".07"/></radialGradient>
+        <linearGradient id="hearthBrick" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CB8D6B"/><stop offset=".5" stop-color="#BB7A5D"/><stop offset="1" stop-color="#A2624D"/></linearGradient>
         <radialGradient id="hearthGlow"><stop offset="0" stop-color="#FFC16D" stop-opacity=".55"/><stop offset=".55" stop-color="#FF9C53" stop-opacity=".17"/><stop offset="1" stop-color="#FF9C53" stop-opacity="0"/></radialGradient>
         <linearGradient id="forestRay" gradientUnits="userSpaceOnUse" x1="1090" y1="105" x2="380" y2="500"><stop offset="0" stop-color="#FFF8D7" stop-opacity=".92"/><stop offset=".62" stop-color="#FFF5C7" stop-opacity=".35"/><stop offset="1" stop-color="#FFF5C7" stop-opacity="0"/></linearGradient>
         <linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1">
