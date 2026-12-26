@@ -32,10 +32,56 @@
     cream: {
       name: '奶茶双丸子', hair: '#B28465', hairHi: '#D1A989', skin: '#FFE1CB',
       sweater: '#E6BFA9', sweaterHi: '#F4D6C1', accent: '#D5886C', style: 'twintails'
+    },
+    berry: {
+      name: '莓果贝雷帽', hair: '#6F4656', hairHi: '#95697B', skin: '#FFDCC9',
+      sweater: '#C36F7C', sweaterHi: '#DF93A0', accent: '#FFE8D4', style: 'wavy',
+      eyeColor: '#49303B', beretColor: '#8C4667', beretBand: '#D9A45C',
+      scarfColor: '#F7E3CC', outfit: 'scarf'
+    },
+    mint: {
+      name: '薄荷猫耳', hair: '#5FA993', hairHi: '#87C9B3', skin: '#FFE1CA',
+      sweater: '#F1D79B', sweaterHi: '#FAE8BB', accent: '#F08F88', style: 'bob',
+      eyeColor: '#2C6257', catEars: true, outfit: 'hoodie', mouth: 'cat'
+    },
+    violet: {
+      name: '紫藤长发', hair: '#6E5A91', hairHi: '#9A84BD', skin: '#FFE1D1',
+      sweater: '#B8A3D6', sweaterHi: '#D5C4E9', accent: '#FFE08F', style: 'long',
+      eyeColor: '#3F3566', starClip: true, outfit: 'stripes'
+    },
+    cocoa: {
+      name: '可可双丸子', hair: '#3A2829', hairHi: '#604444', skin: '#E7B38D',
+      sweater: '#E49554', sweaterHi: '#F2B47A', accent: '#68B9AA', style: 'spacebuns',
+      eyeColor: '#352427', outfit: 'star'
+    },
+    salt: {
+      name: '海盐耳机', hair: '#9BBCCF', hairHi: '#C7DDE9', skin: '#F7D3BC',
+      sweater: '#527995', sweaterHi: '#789CB6', accent: '#F4A58B', style: 'wavy',
+      eyeColor: '#2E526B', headphones: true
+    },
+    chestnut: {
+      name: '栗子卷毛', hair: '#B4633C', hairHi: '#DA8B5C', skin: '#F3C7A6',
+      sweater: '#709985', sweaterHi: '#90B8A3', accent: '#F4C979', style: 'fluffy',
+      eyeColor: '#4B3624', freckles: true, outfit: 'dots'
+    },
+    wheat: {
+      name: '麦穗麻花辫', hair: '#B7834E', hairHi: '#D9AA70', skin: '#FFDDC3',
+      sweater: '#6687A3', sweaterHi: '#8BAAC4', accent: '#F5D27B', style: 'braid',
+      eyeColor: '#384960'
+    },
+    orange: {
+      name: '橘气小狼尾', hair: '#D9773E', hairHi: '#F3A166', skin: '#F6CFAE',
+      sweater: '#348079', sweaterHi: '#5BA49C', accent: '#FFE08A', style: 'wolf',
+      eyeColor: '#56351F', bandaid: true
+    },
+    sakura: {
+      name: '樱花蝴蝶结', hair: '#DFA1B4', hairHi: '#F6C7D4', skin: '#FFE3D5',
+      sweater: '#B7607D', sweaterHi: '#D986A1', accent: '#FFF0D8', style: 'bob',
+      eyeColor: '#673247', ribbon: '#D85778', outfit: 'pearl'
     }
   };
 
-  const PICKER_IDS = ['maple', 'peach', 'night', 'pine', 'sunny', 'cream'];
+  const PICKER_IDS = ['maple', 'peach', 'night', 'pine', 'sunny', 'cream', 'sky', 'berry', 'mint', 'violet', 'cocoa', 'salt', 'chestnut', 'wheat', 'orange', 'sakura'];
 
   const SEATS = [
     // 前后排错开半个座位，前面小人的气泡不会挡住后面同学的脸和名字牌
@@ -295,8 +341,8 @@
     `;
   }
 
-  function eye(code) {
-    return `<g class="eye-${code}"><ellipse class="eye" cx="${code}" cy="96" rx="3.6" ry="4.7" fill="#3B2B2A"/><circle cx="${code - 1.2}" cy="94.6" r="1.25" fill="#FFF9EF" opacity=".92"/></g>`;
+  function eye(code, color) {
+    return `<g class="eye-${code}"><ellipse class="eye" cx="${code}" cy="96" rx="3.6" ry="4.7" fill="${color || '#3B2B2A'}"/><circle cx="${code - 1.2}" cy="94.6" r="1.25" fill="#FFF9EF" opacity=".92"/></g>`;
   }
 
   function hairBack(look) {
@@ -315,6 +361,24 @@
     }
     if (st === 'twintails') {
       return `<path d="M77 103C55 100 42 120 48 143C51 156 46 172 60 185C68 173 79 158 82 137C83 125 82 113 77 103Z" fill="${look.hair}"/><path d="M163 103C185 100 198 120 192 143C189 156 194 172 180 185C172 173 161 158 158 137C157 125 158 113 163 103Z" fill="${look.hair}"/><path d="M75 94C74 56 93 36 120 36C147 36 166 56 165 94L160 120C140 127 100 127 80 120Z" fill="${look.hair}"/><circle cx="77" cy="113" r="6" fill="${look.accent}"/><circle cx="163" cy="113" r="6" fill="${look.accent}"/>`;
+    }
+    if (st === 'wavy') {
+      return `<path d="M73 93C68 55 89 31 120 31C151 31 173 55 168 93C175 110 181 128 173 144C166 154 154 149 150 138C143 148 132 142 130 128L110 128C107 142 97 148 90 138C85 149 73 154 66 144C58 128 65 110 73 93Z" fill="${look.hair}"/><path d="M71 113c-3 9-1 16 4 23M169 113c3 9 1 16-4 23" fill="none" stroke="${look.hairHi}" stroke-width="3" stroke-linecap="round" opacity=".58"/>`;
+    }
+    if (st === 'long') {
+      return `<path d="M72 94C69 52 91 30 120 30C149 30 171 52 168 94C176 124 171 160 179 188C168 195 153 187 145 176L95 176C87 187 72 195 61 188C69 160 64 124 72 94Z" fill="${look.hair}"/><path d="M75 121c-2 20 0 40 4 57M165 121c2 20 0 40-4 57" fill="none" stroke="${look.hairHi}" stroke-width="3" stroke-linecap="round" opacity=".48"/>`;
+    }
+    if (st === 'spacebuns') {
+      return `<circle cx="82" cy="34" r="22" fill="${look.hair}"/><circle cx="158" cy="34" r="22" fill="${look.hair}"/><path d="M70 31c3-8 11-12 19-11M147 31c3-8 11-12 19-11" fill="none" stroke="${look.hairHi}" stroke-width="4" stroke-linecap="round" opacity=".64"/><path d="M75 94C73 55 94 36 120 36C146 36 167 55 165 94L162 122C146 130 94 130 78 122Z" fill="${look.hair}"/><circle cx="92" cy="49" r="6.5" fill="${look.accent}"/><circle cx="148" cy="49" r="6.5" fill="${look.accent}"/><path d="M88 48l8 2M144 48l8 2" stroke="#FFFFFF" stroke-opacity=".27" stroke-width="2" stroke-linecap="round"/>`;
+    }
+    if (st === 'fluffy') {
+      return `<g fill="${look.hair}"><circle cx="80" cy="95" r="19"/><circle cx="75" cy="76" r="17"/><circle cx="87" cy="56" r="18"/><circle cx="105" cy="42" r="19"/><circle cx="125" cy="36" r="20"/><circle cx="146" cy="43" r="19"/><circle cx="160" cy="59" r="17"/><circle cx="166" cy="82" r="16"/><circle cx="160" cy="101" r="16"/><circle cx="96" cy="109" r="16"/><circle cx="144" cy="109" r="16"/><circle cx="120" cy="82" r="42"/></g>`;
+    }
+    if (st === 'wolf') {
+      return `<path d="M75 92C72 55 94 33 122 33C150 33 168 56 165 92L172 109L160 120L153 133L140 125L120 135L100 125L87 133L80 120L68 109Z" fill="${look.hair}"/><path d="M84 102c-2 7-1 13 2 18M157 102c2 7 1 13-2 18" fill="none" stroke="${look.hairHi}" stroke-width="3" stroke-linecap="round" opacity=".58"/>`;
+    }
+    if (st === 'braid') {
+      return `<path d="M74 94C72 55 94 34 120 34C147 34 168 55 166 94L162 125C144 134 96 134 78 125Z" fill="${look.hair}"/><path d="M78 106c-1 8 1 14 3 19M162 106c1 8-1 14-3 19" fill="none" stroke="${look.hairHi}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>`;
     }
     return '';
   }
@@ -337,6 +401,27 @@
     if (st === 'twintails') {
       return `<path d="M77 92C78 55 98 37 120 37C145 37 163 57 164 92C152 84 146 72 142 60C132 77 110 87 77 92Z" fill="${look.hair}"/><path d="M132 62c13 0 23 3 32 10" fill="none" stroke="${hi}" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M98 53C108 44 120 41 132 45" fill="none" stroke="${hi}" stroke-width="4" stroke-linecap="round" opacity=".56"/>`;
     }
+    if (st === 'wavy') {
+      return `<path d="M77 92C77 56 98 37 121 37C146 37 164 57 164 92C155 82 148 69 142 55C134 74 111 88 77 92Z" fill="${look.hair}"/><path d="M98 54C108 44 121 41 135 46" fill="none" stroke="${hi}" stroke-width="4.3" stroke-linecap="round" opacity=".64"/><path d="M139 52c9 10 16 23 16 37" fill="none" stroke="${look.hair}" stroke-width="4.2" stroke-linecap="round" opacity=".48"/>`;
+    }
+    if (st === 'long') {
+      return `<path d="M80 84C72 106 75 137 81 164C89 151 91 119 89 90Z" fill="${look.hair}"/><path d="M160 84C168 106 165 137 159 164C151 151 149 119 151 90Z" fill="${look.hair}"/><path d="M77 92C77 55 98 37 120 37C145 37 164 56 164 92C155 82 148 68 139 53C128 72 100 84 77 92Z" fill="${look.hair}"/><path d="M98 54C107 44 120 41 133 45" fill="none" stroke="${hi}" stroke-width="4.2" stroke-linecap="round" opacity=".62"/><path d="M82 105c-1 17 1 32 3 45M158 105c1 17-1 32-3 45" fill="none" stroke="${hi}" stroke-width="2.8" stroke-linecap="round" opacity=".54"/>`;
+    }
+    if (st === 'spacebuns') {
+      return `<path d="M77 92C77 56 97 38 120 38C144 38 163 57 164 93C154 82 147 67 139 52C132 70 109 86 77 92Z" fill="${look.hair}"/><path d="M98 54C108 44 122 41 136 46" fill="none" stroke="${hi}" stroke-width="4.3" stroke-linecap="round" opacity=".64"/>`;
+    }
+    if (st === 'fluffy') {
+      const curls = [[88, 61, 17], [105, 49, 18], [127, 47, 18], [146, 56, 17], [156, 74, 12], [95, 77, 12], [114, 59, 12]];
+      return `<g fill="${look.hair}">${curls.map((c) => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join('')}</g><path d="M99 54c4-6 10-9 16-8M124 42c7-3 15 1 19 7M143 53c5 1 9 5 11 9" fill="none" stroke="${hi}" stroke-width="3.6" stroke-linecap="round" opacity=".62"/>`;
+    }
+    if (st === 'wolf') {
+      return `<path d="M77 91C77 56 98 37 122 37C147 37 164 57 163 90C157 78 149 65 141 54C136 69 126 79 116 82C121 72 123 62 122 53C107 68 95 82 77 91Z" fill="${look.hair}"/><path d="M120 39C123 25 135 17 148 19C139 25 134 34 133 43Z" fill="${look.hair}"/><path d="M125 35C129 28 136 24 142 23" fill="none" stroke="${hi}" stroke-width="2.6" stroke-linecap="round" opacity=".68"/><path d="M99 54C108 45 121 42 134 46" fill="none" stroke="${hi}" stroke-width="4" stroke-linecap="round" opacity=".62"/>`;
+    }
+    if (st === 'braid') {
+      const plaits = [[158, 113, 10, 13, -22], [153, 126, 10.5, 13, 22], [155, 140, 10.5, 13, -22], [149, 153, 10, 13, 22], [150, 166, 9.5, 12, -22], [144, 178, 9, 11, 22]];
+      const plaitSvg = plaits.map((p) => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="${p[2]}" ry="${p[3]}" fill="${look.hair}" stroke="${hi}" stroke-width="1.25" opacity=".98" transform="rotate(${p[4]} ${p[0]} ${p[1]})"/>`).join('');
+      return `<path d="M77 92C77 55 98 37 121 37C146 37 164 57 164 92C154 82 147 69 139 55C129 75 107 87 77 92Z" fill="${look.hair}"/><path d="M98 54C108 44 121 41 135 46" fill="none" stroke="${hi}" stroke-width="4.3" stroke-linecap="round" opacity=".64"/><g class="hair-braid">${plaitSvg}<path d="M138 171l-9-4v9Z" fill="${look.accent}"/><path d="M145 173l9-5v9Z" fill="${look.accent}"/><circle cx="141" cy="173" r="3.4" fill="${look.accent}"/></g>`;
+    }
     return '';
   }
 
@@ -344,21 +429,130 @@
     return '<g class="glasses" fill="none" stroke="#674A3B" stroke-width="2.1"><circle cx="104" cy="96" r="12"/><circle cx="136" cy="96" r="12"/><path d="M116 96h8M92 94l-12-2M148 94l12-2" stroke-linecap="round"/></g><g fill="#FFFDF2" opacity=".1"><circle cx="104" cy="96" r="10"/><circle cx="136" cy="96" r="10"/></g>';
   }
 
+  function starPath(cx, cy, outer, inner) {
+    const points = [];
+    for (let i = 0; i < 10; i++) {
+      const angle = (-90 + i * 36) * Math.PI / 180;
+      const radius = i % 2 === 0 ? outer : inner;
+      points.push(`${i === 0 ? 'M' : 'L'}${(cx + Math.cos(angle) * radius).toFixed(1)} ${(cy + Math.sin(angle) * radius).toFixed(1)}`);
+    }
+    return points.join('') + 'Z';
+  }
+
+  function accessoryMarkup(look) {
+    let out = '';
+    if (look.beretColor) {
+      out += `<g class="hair-accessory beret">
+        <path d="M77 61C75 38 99 23 131 26C156 28 173 45 170 66C168 77 151 72 125 69C104 67 86 73 77 61Z" fill="${look.beretColor}"/>
+        <path d="M98 43C111 35 127 32 143 36" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".13"/>
+        <path d="M83 67C104 62 140 64 168 71" fill="none" stroke="${look.beretBand}" stroke-width="3.4" stroke-linecap="round" opacity=".95"/>
+        <path d="M124 28c-1-5 2-8 6-9" fill="none" stroke="${look.beretColor}" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="132" cy="27" r="3.2" fill="${look.beretBand}"/>
+      </g>`;
+    }
+    if (look.catEars) {
+      out += `<g class="hair-accessory cat-ears">
+        <path d="M82 62L77 23L110 39Z" fill="${look.hair}"/><path d="M158 62L163 23L130 39Z" fill="${look.hair}"/>
+        <path d="M85 52L82 33L99 42Z" fill="#F7B2AA"/><path d="M155 52L158 33L141 42Z" fill="#F7B2AA"/>
+        <path d="M82 31l-2 16M158 31l2 16" stroke="${look.hairHi}" stroke-width="2.3" stroke-linecap="round" opacity=".55"/>
+      </g>`;
+    }
+    if (look.headphones) {
+      out += `<g class="hair-accessory headphones">
+        <path d="M68 88C65 29 175 29 172 88" fill="none" stroke="${look.eyeColor}" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M71 75C75 40 97 28 120 28" fill="none" stroke="${look.hairHi}" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+        <rect x="60" y="81" width="21" height="32" rx="9.5" fill="${look.accent}" stroke="${look.eyeColor}" stroke-width="2"/>
+        <rect x="159" y="81" width="21" height="32" rx="9.5" fill="${look.accent}" stroke="${look.eyeColor}" stroke-width="2"/>
+        <rect x="64" y="86" width="8.5" height="22" rx="4.2" fill="#FFF2E2" opacity=".9"/>
+        <rect x="167.5" y="86" width="8.5" height="22" rx="4.2" fill="#FFF2E2" opacity=".9"/>
+      </g>`;
+    }
+    if (look.ribbon) {
+      const edge = '#B43F5D';
+      out += `<g class="hair-accessory hair-bow">
+        <path d="M154 53C151 62 144 69 134 74C138 63 143 55 150 49Z" fill="${look.ribbon}" stroke="${edge}" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M159 53C163 63 167 70 174 76C172 64 168 55 162 49Z" fill="${look.ribbon}" stroke="${edge}" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M155 48C144 31 130 33 132 47C134 59 147 57 156 48Z" fill="${look.ribbon}" stroke="${edge}" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M157 48C169 31 183 34 180 48C177 60 164 57 156 48Z" fill="${look.ribbon}" stroke="${edge}" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M143 42c4-3 9-3 13 1M165 43c4-4 8-3 11-1" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".24"/>
+        <ellipse cx="156.5" cy="48" rx="6" ry="6.8" fill="${look.ribbon}" stroke="${edge}" stroke-width="1.6"/>
+      </g>`;
+    }
+    if (look.starClip) {
+      out += `<g class="hair-accessory star-clip">
+        <path d="${starPath(158, 63, 10, 4.4)}" fill="${look.accent}" stroke="#C89536" stroke-width="1.1" stroke-linejoin="round"/>
+        <circle cx="148" cy="54" r="1.8" fill="${look.accent}" opacity=".92"/><circle cx="168" cy="55" r="1.25" fill="#FFFFFF" opacity=".8"/>
+      </g>`;
+    }
+    return out;
+  }
+
+  function outfitMarkup(look) {
+    const outfit = look.outfit;
+    if (outfit === 'scarf') {
+      return `<g class="outfit scarf">
+        <path d="M90 143C102 157 138 157 150 143" fill="none" stroke="${look.scarfColor}" stroke-width="14" stroke-linecap="round"/>
+        <path d="M144 149c5 11 5 22 2 34l14 2c4-12 3-24-1-36Z" fill="${look.scarfColor}"/>
+        <path d="M100 148C112 155 127 156 138 152" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity=".52"/>
+        <path d="M149 162c4 6 4 13 2 18" fill="none" stroke="#E5C9AA" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+      </g>`;
+    }
+    if (outfit === 'hoodie') {
+      return `<g class="outfit hoodie">
+        <path d="M94 138C86 146 85 155 86 164M146 138c8 8 9 17 8 26" fill="none" stroke="${look.sweaterHi}" stroke-width="4" stroke-linecap="round" opacity=".72"/>
+        <path d="M109 152c0 8-1 15-2 22M131 152c0 8 1 15 2 22" fill="none" stroke="${look.accent}" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="107" cy="174" r="2.1" fill="${look.accent}"/><circle cx="133" cy="174" r="2.1" fill="${look.accent}"/>
+      </g>`;
+    }
+    if (outfit === 'stripes') {
+      return `<g class="outfit stripes" fill="none" stroke="#FFF5E2" stroke-width="4.2" stroke-linecap="round" opacity=".64">
+        <path d="M74 157C100 164 143 164 166 157"/><path d="M64 170C98 179 143 179 176 170"/><path d="M62 183C100 192 145 192 176 183"/><path d="M69 196C99 204 141 204 172 196"/>
+      </g>`;
+    }
+    if (outfit === 'star') {
+      return `<g class="outfit star-print">
+        <path d="${starPath(145, 158, 8.2, 3.7)}" fill="${look.accent}" opacity=".92"/>
+        <circle cx="99" cy="154" r="2.5" fill="${look.accent}" opacity=".78"/><circle cx="111" cy="166" r="1.6" fill="${look.accent}" opacity=".72"/>
+      </g>`;
+    }
+    if (outfit === 'dots') {
+      return `<g class="outfit dots-print" fill="${look.accent}" opacity=".7">
+        <circle cx="92" cy="155" r="2.5"/><circle cx="109" cy="148" r="1.8"/><circle cx="125" cy="160" r="2.2"/><circle cx="143" cy="148" r="1.8"/><circle cx="154" cy="161" r="2.4"/><circle cx="105" cy="170" r="1.8"/><circle cx="136" cy="173" r="1.9"/><circle cx="161" cy="147" r="1.45"/><circle cx="78" cy="164" r="1.6"/>
+      </g>`;
+    }
+    if (outfit === 'pearl') {
+      return `<g class="outfit pearls">
+        <path d="M102 139C110 147 130 147 138 139" fill="none" stroke="${look.accent}" stroke-width="3.2" stroke-linecap="round" opacity=".9"/>
+        <g fill="${look.accent}" stroke="#E8CEAA" stroke-width=".8"><circle cx="104" cy="141" r="3.3"/><circle cx="112" cy="145.5" r="3.5"/><circle cx="120" cy="147" r="3.8"/><circle cx="128" cy="145.5" r="3.5"/><circle cx="136" cy="141" r="3.3"/></g>
+        <g fill="#FFFFFF" opacity=".72"><circle cx="103" cy="140" r="1"/><circle cx="119" cy="145.7" r="1.1"/><circle cx="135" cy="140" r="1"/></g>
+      </g>`;
+    }
+    return '';
+  }
+
   /* 只画桌面以上的身体，桌子和手由 seatMarkup 负责遮挡关系 */
   function bodyMarkup(look) {
     const glasses = look.glasses ? glassesMarkup() : '';
+    const freckles = look.freckles ? '<g fill="#B46F55" opacity=".58"><circle cx="91" cy="111" r="1.25"/><circle cx="97" cy="114" r="1.1"/><circle cx="103" cy="111.5" r="1.05"/><circle cx="137" cy="111.5" r="1.05"/><circle cx="143" cy="114" r="1.1"/><circle cx="149" cy="111" r="1.25"/></g>' : '';
+    const bandaid = look.bandaid ? '<g class="face-bandaid" transform="rotate(-18 148 113)"><rect x="141" y="109.5" width="23" height="8.2" rx="4.1" fill="#FFE2BC" stroke="#DAAA82" stroke-width="1"/><rect x="147.5" y="110.7" width="10" height="5.8" rx="2" fill="#F0C89D" opacity=".82"/><circle cx="143.5" cy="113.6" r=".8" fill="#D7A47B"/><circle cx="156.2" cy="113.6" r=".8" fill="#D7A47B"/></g>' : '';
+    const mouth = look.mouth === 'cat'
+      ? '<path d="M111.5 109.5q4.2 4.4 8.4 0q4.2 4.4 8.4 0" fill="none" stroke="#8E5147" stroke-width="2.2" stroke-linecap="round"/>'
+      : '<path d="M114 109Q120 115 126 109" fill="none" stroke="#8E5147" stroke-width="2.4" stroke-linecap="round"/>';
     return `
       ${hairBack(look)}
       <path d="M57 205C57 165 79 139 101 135L139 135C161 139 183 165 183 205V217H57Z" fill="${look.sweater}"/>
       <path d="M84 146C92 139 103 136 111 135L120 150L129 135C139 136 149 140 157 147" fill="none" stroke="${look.sweaterHi}" stroke-width="5.5" stroke-linecap="round" opacity=".7"/>
       <rect x="108" y="121" width="24" height="24" rx="10" fill="${look.skin}"/>
       <path d="M103 135C104 145 113 152 120 153C128 152 137 144 137 135Z" fill="${look.accent}"/>
+      ${outfitMarkup(look)}
       <ellipse cx="77" cy="96" rx="8" ry="10" fill="${look.skin}"/><ellipse cx="163" cy="96" rx="8" ry="10" fill="${look.skin}"/>
       <ellipse cx="120" cy="92" rx="43" ry="40" fill="${look.skin}"/>
       ${hairFront(look)}
+      ${accessoryMarkup(look)}
       <ellipse cx="97" cy="108" rx="7" ry="4" fill="#F39A91" opacity=".46"/><ellipse cx="143" cy="108" rx="7" ry="4" fill="#F39A91" opacity=".46"/>
-      ${eye('104')}${eye('136')}
-      <path d="M114 109Q120 115 126 109" fill="none" stroke="#8E5147" stroke-width="2.4" stroke-linecap="round"/>
+      ${freckles}${bandaid}
+      ${eye('104', look.eyeColor)}${eye('136', look.eyeColor)}
+      ${mouth}
       ${glasses}
     `;
   }

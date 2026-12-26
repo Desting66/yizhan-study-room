@@ -623,13 +623,14 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
   transition: all .2s ease;
 }
 .setting-input:focus { border-color: #d99177; background: #fffbf5; box-shadow: 0 0 0 4px rgba(197, 94, 62, .1); }
-.avatar-picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.avatar-picker { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px 2px; }
 .avatar-choice {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 7px 2px 6px;
+  min-width: 0;
+  padding: 7px 0 6px;
   border: 1px solid transparent;
   border-radius: 16px;
   background: transparent;
@@ -641,8 +642,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
   transition: all .2s ease;
 }
 .avatar-choice:hover { background: #fbf4e8; transform: translateY(-2px); }
-.avatar-choice-art { display: grid; place-items: center; width: 55px; height: 55px; overflow: hidden; border: 2px solid transparent; border-radius: 50%; background: #f7eedf; transition: all .2s ease; }
-.avatar-choice-art svg { width: 52px; height: 52px; display: block; margin-top: 2px; }
+.avatar-choice-art { display: grid; place-items: center; width: 54px; height: 54px; overflow: hidden; border: 2px solid transparent; border-radius: 50%; background: #f7eedf; transition: all .2s ease; }
+.avatar-choice-art svg { width: 51px; height: 51px; display: block; margin-top: 2px; }
 .avatar-choice.is-selected { background: #fff2e7; color: var(--accent-deep); font-weight: 700; }
 .avatar-choice.is-selected .avatar-choice-art { border-color: var(--accent); background: #fff6eb; box-shadow: 0 0 0 3px rgba(197, 94, 62, .1); }
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 17px; }
@@ -963,7 +964,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
   .modal-sub { font-size: 12.5px; }
   .modal-close { top: 14px; right: 14px; width: 33px; height: 33px; }
   .settings-card { padding-left: 20px; padding-right: 20px; }
-  .avatar-picker { grid-template-columns: repeat(3, 1fr); gap: 5px 8px; }
+  .avatar-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 4px; }
   .avatar-choice { flex-direction: column; justify-content: center; gap: 4px; padding: 7px 2px 6px; font-size: 10.5px; border-radius: 16px; }
   .avatar-choice-art { width: 52px; height: 52px; flex: 0 0 auto; }
   .avatar-choice-art svg { width: 49px; height: 49px; }
