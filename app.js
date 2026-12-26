@@ -8,6 +8,16 @@
   const STORAGE_KEY = 'yizhan-study-room-v1';
   const RING_CIRCUMFERENCE = 2 * Math.PI * 104;
   const MINUTE_OPTIONS = [25, 45, 60, 90];
+  const SOUND_NAMES = { off: '安静', rain: '雨夜', fire: '炉火', waves: '海浪', forest: '林间', cafe: '咖啡馆', white: '柔白' };
+  const AMBIENT_KINDS = ['rain', 'fire', 'waves', 'forest', 'cafe', 'white'];
+  const SOUND_START_TOASTS = {
+    rain: '窗外的小雨声，轻轻响起来了。',
+    fire: '炉火噼啪，屋里更暖了一点。',
+    waves: '海浪慢慢推上岸，跟着呼吸放松一点。',
+    forest: '风穿过树叶，远处偶尔传来一声鸟鸣。',
+    cafe: '咖啡店的低声絮语里，偶尔有杯碟轻碰。',
+    white: '柔柔的白噪音铺开了，把杂念盖住一点。'
+  };
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -147,8 +157,8 @@
     out.profile.name = String(raw.profile && raw.profile.name || def.profile.name).trim().slice(0, 12) || def.profile.name;
     out.profile.avatar = raw.profile && Art.LOOKS[raw.profile.avatar] && Art.PICKER_IDS.includes(raw.profile.avatar) ? raw.profile.avatar : def.profile.avatar;
     const s = raw.settings || {};
-    out.settings.sound = ['off', 'rain', 'fire'].includes(s.sound) ? s.sound : 'off';
-    out.settings.lastSound = ['rain', 'fire'].includes(s.lastSound) ? s.lastSound : 'rain';
+    out.settings.sound = ['off', ...AMBIENT_KINDS].includes(s.sound) ? s.sound : 'off';
+    out.settings.lastSound = AMBIENT_KINDS.includes(s.lastSound) ? s.lastSound : 'rain';
     out.settings.volume = typeof s.volume === 'number' && isFinite(s.volume) ? clamp(s.volume, 0, 1) : def.settings.volume;
     const occupiedByNpc = Art.NPC_DEFS.map((n) => n.seat);
     out.seatId = Art.SEATS.some((seat) => seat.id === raw.seatId) && !occupiedByNpc.includes(raw.seatId) ? raw.seatId : def.seatId;
@@ -258,14 +268,25 @@
 
     function remember(node) { sources.push(node); return node; }
 
-    function makeNoise(seconds, brown) {
+    function makeNoise(seconds, color) {
       const length = Math.floor(ctx.sampleRate * seconds);
       const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
       const data = buffer.getChannelData(0);
       let last = 0;
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
       for (let i = 0; i < length; i++) {
         const white = Math.random() * 2 - 1;
-        if (brown) {
+        if (color === 'pink') {
+          // Paul Kellet 的经典 pink noise 近似：比白噪柔和，更接近雨林 / 海风的厚度
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.76160 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+          b6 = white * 0.115926;
+        } else if (color === 'brown' || color === true) {
           last = (last + 0.02 * white) / 1.02;
           data[i] = last * 3.2;
         } else {
@@ -289,7 +310,7 @@
 
     function loopNoise(gainValue, filters) {
       const source = remember(ctx.createBufferSource());
-      source.buffer = makeNoise(5, filters.brown);
+      source.buffer = makeNoise(5, filters.kind || (filters.brown ? 'brown' : 'white'));
       source.loop = true;
       let node = source;
       filters.stages.forEach((stage) => {
@@ -306,6 +327,26 @@
       gain.connect(master);
       source.start();
       return { source, gain };
+    }
+
+    function modulate(param, rate, depth) {
+      const lfo = remember(ctx.createOscillator());
+      lfo.type = 'sine';
+      lfo.frequency.value = rate;
+      const depthGain = ctx.createGain();
+      depthGain.gain.value = depth;
+      lfo.connect(depthGain);
+      depthGain.connect(param);
+      lfo.start();
+      sources.push(depthGain);
+    }
+
+    function queueEvent(kind, callback, minDelay, maxDelay) {
+      const id = setTimeout(() => {
+        timers = timers.filter((item) => item !== id);
+        if (ctx && ambientKind === kind) callback();
+      }, minDelay + Math.random() * (maxDelay - minDelay));
+      timers.push(id);
     }
 
     function crackle() {
@@ -336,6 +377,63 @@
           timers.push(id);
         }
       };
+    }
+
+    function birdChirp() {
+      if (!ctx || ambientKind !== 'forest') return;
+      const t0 = ctx.currentTime + 0.03;
+      const notes = 2 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < notes; i++) {
+        const start = t0 + i * (0.115 + Math.random() * 0.06);
+        const finish = start + 0.15 + Math.random() * 0.03;
+        const base = 1950 + Math.random() * 1450;
+        const peak = base * (1.16 + Math.random() * 0.16);
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(base, start);
+        osc.frequency.exponentialRampToValueAtTime(peak, start + 0.055);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.92, finish - 0.02);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.017 + Math.random() * 0.011, start + 0.032);
+        gain.gain.exponentialRampToValueAtTime(0.0001, finish);
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(start);
+        osc.stop(finish + 0.025);
+        sources.push(osc);
+        osc.onended = () => {
+          try { osc.disconnect(); gain.disconnect(); } catch (error) { /* 已断开 */ }
+          sources = sources.filter((item) => item !== osc);
+        };
+      }
+      queueEvent('forest', birdChirp, 1900, 5600);
+    }
+
+    function cupClink() {
+      if (!ctx || ambientKind !== 'cafe') return;
+      const t = ctx.currentTime + 0.025;
+      const base = 2200 + Math.random() * 1700;
+      const level = 0.65 + Math.random() * 0.55;
+      [[1, 0.0105], [2.03, 0.0038], [2.77, 0.0019]].forEach(([multiple, amp]) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = base * multiple;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(amp * level, t + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.26 + Math.random() * 0.2);
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(t);
+        osc.stop(t + 0.52 + Math.random() * 0.2);
+        sources.push(osc);
+        osc.onended = () => {
+          try { osc.disconnect(); gain.disconnect(); } catch (error) { /* 已断开 */ }
+          sources = sources.filter((item) => item !== osc);
+        };
+      });
+      queueEvent('cafe', cupClink, 3200, 8400);
     }
 
     function start(kind, volume) {
@@ -371,6 +469,35 @@
         loopNoise(0.036, { brown: false, stages: [{ type: 'bandpass', freq: 980, q: 0.55 }] });
         const firstCrackle = setTimeout(() => { timers = timers.filter((t) => t !== firstCrackle); crackle(); }, 350);
         timers.push(firstCrackle);
+      } else if (kind === 'waves') {
+        // 低沉的海水底噪 + 慢慢起伏的浪花，约 9 秒一次涨落
+        loopNoise(0.075, { kind: 'brown', stages: [{ type: 'lowpass', freq: 850 }] });
+        const swell = loopNoise(0.068, { kind: 'pink', stages: [{ type: 'highpass', freq: 140 }, { type: 'lowpass', freq: 1850 }] });
+        const foam = loopNoise(0.019, { kind: 'white', stages: [{ type: 'highpass', freq: 2200 }, { type: 'lowpass', freq: 6400 }] });
+        modulate(swell.gain.gain, 0.105, 0.054);
+        modulate(foam.gain.gain, 0.105, 0.016);
+        const undertow = loopNoise(0.032, { kind: 'brown', stages: [{ type: 'lowpass', freq: 430 }] });
+        modulate(undertow.gain.gain, 0.052, 0.018);
+      } else if (kind === 'forest') {
+        // 林间的风：柔和的粉噪底 + 高处穿叶的沙沙声；偶尔一串鸟鸣
+        loopNoise(0.062, { kind: 'pink', stages: [{ type: 'highpass', freq: 180 }, { type: 'bandpass', freq: 650, q: 0.38 }] });
+        const leaves = loopNoise(0.036, { kind: 'white', stages: [{ type: 'highpass', freq: 2200 }, { type: 'lowpass', freq: 6800 }] });
+        modulate(leaves.gain.gain, 0.14, 0.024);
+        const lowWind = loopNoise(0.048, { kind: 'brown', stages: [{ type: 'lowpass', freq: 580 }] });
+        modulate(lowWind.gain.gain, 0.083, 0.026);
+        queueEvent('forest', birdChirp, 850, 1700);
+      } else if (kind === 'cafe') {
+        // 咖啡馆：低声的环境人声频段 + 暖色底噪；偶尔有杯碟轻碰
+        loopNoise(0.105, { kind: 'pink', stages: [{ type: 'highpass', freq: 180 }, { type: 'bandpass', freq: 520, q: 0.42 }] });
+        const room = loopNoise(0.085, { kind: 'brown', stages: [{ type: 'lowpass', freq: 360 }] });
+        modulate(room.gain.gain, 0.12, 0.02);
+        const murmur = loopNoise(0.034, { kind: 'pink', stages: [{ type: 'bandpass', freq: 900, q: 0.75 }] });
+        modulate(murmur.gain.gain, 0.19, 0.014);
+        queueEvent('cafe', cupClink, 1400, 2400);
+      } else if (kind === 'white') {
+        // 柔白：粉噪的绵密 + 少量高频空气感，不尖不刺耳
+        loopNoise(0.18, { kind: 'pink', stages: [{ type: 'highpass', freq: 65 }, { type: 'lowpass', freq: 5400 }] });
+        loopNoise(0.022, { kind: 'white', stages: [{ type: 'highpass', freq: 1400 }, { type: 'lowpass', freq: 8200 }] });
       }
       return true;
     }
@@ -673,7 +800,9 @@
     const on = state.settings.sound !== 'off';
     els.soundBtn.classList.toggle('is-on', on);
     els.soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    els.soundBtn.title = on ? `环境音：${state.settings.sound === 'rain' ? '雨夜' : '炉火'}（点击关闭）` : '环境音：关（点击开启雨夜）';
+    const currentName = SOUND_NAMES[state.settings.sound] || '雨夜';
+    const nextName = SOUND_NAMES[state.settings.lastSound] || '雨夜';
+    els.soundBtn.title = on ? `环境音：${currentName}（点击关闭）` : `环境音：关（点击开启${nextName}）`;
   }
 
   function startFocus(taskRaw, minutes) {
@@ -1628,7 +1757,7 @@
         if (state.settings.sound === 'off') state.settings.sound = 'rain';
         state.settings.lastSound = state.settings.sound;
         Sound.start(state.settings.sound, state.settings.volume);
-        showToast(state.settings.sound === 'rain' ? '窗外的小雨声，轻轻响起来了。' : '炉火噼啪，屋里更暖了一点。');
+        showToast(SOUND_START_TOASTS[state.settings.sound] || '环境音轻轻响起来了。');
       } else {
         state.settings.lastSound = state.settings.sound;
         state.settings.sound = 'off';
