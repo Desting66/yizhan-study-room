@@ -124,9 +124,19 @@
     historyTotal: $('#historyTotal'),
     historyRounds: $('#historyRounds'),
     historyBestStreak: $('#historyBestStreak'),
-    weekRangeLabel: $('#weekRangeLabel'),
-    weekChart: $('#weekChart'),
-    recentList: $('#recentList'),
+    historyPrevMonth: $('#historyPrevMonth'),
+    historyNextMonth: $('#historyNextMonth'),
+    historyTodayBtn: $('#historyTodayBtn'),
+    historyMonthLabel: $('#historyMonthLabel'),
+    historyCalendar: $('#historyCalendar'),
+    dayDetailDate: $('#dayDetailDate'),
+    dayDetailHeading: $('#dayDetailHeading'),
+    dayTodayBadge: $('#dayTodayBadge'),
+    dayDetailMinutes: $('#dayDetailMinutes'),
+    dayDetailUnit: $('#dayDetailUnit'),
+    dayDetailCount: $('#dayDetailCount'),
+    dayDetailRounds: $('#dayDetailRounds'),
+    dayDetailList: $('#dayDetailList'),
     phoneDialog: $('#phoneDialog'),
     phoneSub: $('#phoneSub'),
     phoneLoading: $('#phoneLoading'),
@@ -280,6 +290,9 @@
   let pip = null;
   let lastDone = null;
   let editingGoalId = null;
+  let historyYear = new Date().getFullYear();
+  let historyMonth = new Date().getMonth();
+  let historySelectedKey = localDayKey(Date.now());
 
   /* ---------- 本地学伴（仅用于画面氛围，不是真实联网用户） ---------- */
   let companions = [];
@@ -709,6 +722,8 @@
     els.statToday.textContent = String(s.todayMinutes);
     els.statStreak.textContent = String(s.streak);
     els.statTotal.textContent = String(s.totalMinutes);
+    els.todayPill.title = `查看自习记录 · 今天已专注 ${s.todayMinutes} 分钟`;
+    els.todayPill.setAttribute('aria-label', `自习记录：今天已专注 ${s.todayMinutes} 分钟，点击查看`);
     return s;
   }
 
@@ -1588,47 +1603,141 @@
     showToast('记录已经清空，书桌还在原地。');
   }
 
-  /* ---------- 足迹 ---------- */
+  /* ---------- 自习记录：月份日历 + 当天明细 ---------- */
+  function historyByDay() {
+    const map = new Map();
+    state.sessions.forEach((session) => {
+      const key = localDayKey(session.endedAt);
+      if (!map.has(key)) map.set(key, { sessions: [], totalSec: 0, rounds: 0 });
+      const bucket = map.get(key);
+      bucket.sessions.push(session);
+      bucket.totalSec += session.focusedSec;
+      if (session.completed) bucket.rounds++;
+    });
+    return map;
+  }
+
+  function historyLevel(totalSec) {
+    if (totalSec <= 0) return 0;
+    const minutes = totalSec / 60;
+    if (minutes < 20) return 1;
+    if (minutes < 45) return 2;
+    if (minutes < 90) return 3;
+    return 4;
+  }
+
+  function renderHistoryCalendar(byDay, todayKey) {
+    const now = new Date();
+    const isCurrentMonth = historyYear === now.getFullYear() && historyMonth === now.getMonth();
+    els.historyMonthLabel.textContent = `${historyYear} 年 ${historyMonth + 1} 月`;
+    els.historyNextMonth.disabled = historyYear > now.getFullYear() || (historyYear === now.getFullYear() && historyMonth >= now.getMonth());
+    els.historyTodayBtn.hidden = isCurrentMonth && historySelectedKey === todayKey;
+    els.historyCalendar.setAttribute('aria-label', `${historyYear} 年 ${historyMonth + 1} 月学习记录日历`);
+
+    const firstWeekday = (new Date(historyYear, historyMonth, 1).getDay() + 6) % 7; // 周一作为一周的开始
+    const totalDays = new Date(historyYear, historyMonth + 1, 0).getDate();
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    const cells = [];
+    for (let i = 0; i < firstWeekday; i++) cells.push('<span class="calendar-day is-blank" aria-hidden="true"></span>');
+    for (let day = 1; day <= totalDays; day++) {
+      const key = `${historyYear}-${pad2(historyMonth + 1)}-${pad2(day)}`;
+      const date = new Date(historyYear, historyMonth, day, 12);
+      const bucket = byDay.get(key);
+      const sec = bucket ? bucket.totalSec : 0;
+      const level = historyLevel(sec);
+      const isToday = key === todayKey;
+      const isFuture = key > todayKey;
+      const selected = key === historySelectedKey;
+      const minutesLabel = sec > 0 ? (sec < 60 ? '<1' : String(Math.floor(sec / 60))) : '';
+      const summary = sec > 0 ? `累计专注 ${formatDurationShort(sec)}，${bucket.sessions.length} 段记录` : '没有专注记录';
+      const label = `${historyMonth + 1} 月 ${day} 日，${weekdays[date.getDay()]}，${summary}${isToday ? '，今天' : ''}`;
+      cells.push(`<button type="button" class="calendar-day level-${level}${selected ? ' is-selected' : ''}${isToday ? ' is-today' : ''}" data-day="${key}" data-level="${level}" aria-label="${label}" aria-pressed="${selected ? 'true' : 'false'}"${isToday ? ' aria-current="date"' : ''}${isFuture ? ' disabled' : ''}>
+        <span class="day-number">${day}</span>
+        ${sec > 0 ? `<span class="day-minutes">${minutesLabel}<small>分</small></span>` : ''}
+      </button>`);
+    }
+    while (cells.length % 7 !== 0) cells.push('<span class="calendar-day is-blank" aria-hidden="true"></span>');
+    els.historyCalendar.innerHTML = cells.join('');
+  }
+
+  function renderHistoryDetail(byDay, todayKey) {
+    const key = historySelectedKey;
+    const parts = key.split('-').map(Number);
+    const date = new Date(parts[0], parts[1] - 1, parts[2], 12);
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    const bucket = byDay.get(key);
+    const totalSec = bucket ? bucket.totalSec : 0;
+    const sessions = bucket ? bucket.sessions.slice().sort((a, b) => b.endedAt - a.endedAt) : [];
+    const rounds = bucket ? bucket.rounds : 0;
+    const isToday = key === todayKey;
+    els.dayDetailDate.textContent = `${parts[1]} 月 ${parts[2]} 日 · ${weekdays[date.getDay()]}`;
+    els.dayDetailHeading.textContent = isToday ? '今天的记录' : (sessions.length ? '这一天的记录' : '没有留下记录');
+    els.dayTodayBadge.hidden = !isToday;
+    const underOneMinute = totalSec > 0 && totalSec < 60;
+    els.dayDetailMinutes.textContent = underOneMinute ? String(Math.round(totalSec)) : String(Math.floor(totalSec / 60));
+    els.dayDetailUnit.textContent = underOneMinute ? '秒' : '分钟';
+    els.dayDetailCount.textContent = `${sessions.length} 段自习`;
+    els.dayDetailRounds.textContent = `完整坐满 ${rounds} 轮`;
+    if (!sessions.length) {
+      els.dayDetailList.innerHTML = `<div class="day-empty">
+        <span class="day-empty-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#F8F0E1"/><path d="M24 34V22" stroke="#7B9D89" stroke-width="2"/><path d="M24 25c-7 0-10-4-11-9c8 0 11 3 11 9Z" fill="#9ABCA6"/><path d="M24 22c1-6 4-9 10-10c0 7-4 10-10 10Z" fill="#6E9B84"/><path d="M18 34h12" stroke="#DBA77E" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <strong>${isToday ? '今天还是一张白纸' : '这一天没有专注记录'}</strong>
+        <p>${isToday ? '没关系，铺开书，从一小轮开始就好。' : '空白也没关系，每一天都有自己的节奏。'}</p>
+      </div>`;
+      return;
+    }
+    els.dayDetailList.innerHTML = sessions.map((session) => {
+      const started = new Date(session.startedAt);
+      const startLabel = `${pad2(started.getHours())}:${pad2(started.getMinutes())}`;
+      const status = session.completed ? '完整坐满' : '提前收尾';
+      return `<article class="day-session ${session.completed ? '' : 'is-early'}">
+        <div class="day-session-time"><strong>${startLabel}</strong><span>开始</span></div>
+        <div class="day-session-main">
+          <div class="day-session-task">${escapeHtml(session.task)}</div>
+          <div class="day-session-meta">${status} · ${formatDurationShort(session.focusedSec)}</div>
+        </div>
+        <span class="day-session-mark" aria-hidden="true">${session.completed
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.4"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-8 0-13 3.2-13 9a4.7 4.7 0 0 0 4.8 4.8C16 18.8 19 13 19 5Z"/><path d="M5 20c2.6-4.8 6.2-8.1 10.5-10.5"/></svg>'}</span>
+      </article>`;
+    }).join('');
+  }
+
   function renderHistory() {
     const s = stats();
     els.historyTotal.innerHTML = `${s.totalMinutes}<small>分钟</small>`;
     els.historyRounds.innerHTML = `${s.rounds}<small>轮</small>`;
     els.historyBestStreak.innerHTML = `${s.bestStreak}<small>天</small>`;
+    const todayKey = localDayKey(Date.now());
+    if (!historySelectedKey) historySelectedKey = todayKey;
+    const byDay = historyByDay();
+    renderHistoryCalendar(byDay, todayKey);
+    renderHistoryDetail(byDay, todayKey);
+  }
+
+  function openStudyHistory() {
     const now = new Date();
-    now.setHours(12, 0, 0, 0);
-    const days = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(now);
-      d.setDate(d.getDate() - i);
-      const key = localDayKey(d.getTime());
-      const sec = state.sessions.filter((session) => localDayKey(session.endedAt) === key).reduce((sum, session) => sum + session.focusedSec, 0);
-      days.push({ date: d, key, minutes: Math.floor(sec / 60), isToday: i === 0 });
+    historyYear = now.getFullYear();
+    historyMonth = now.getMonth();
+    historySelectedKey = localDayKey(now.getTime());
+    renderHistory();
+    openDialog(els.historyDialog);
+  }
+
+  function shiftHistoryMonth(delta) {
+    const target = new Date(historyYear, historyMonth + delta, 1);
+    const now = new Date();
+    if (target.getFullYear() > now.getFullYear() || (target.getFullYear() === now.getFullYear() && target.getMonth() > now.getMonth())) return;
+    const previousDay = Number(historySelectedKey.slice(8, 10)) || 1;
+    historyYear = target.getFullYear();
+    historyMonth = target.getMonth();
+    if (historyYear === now.getFullYear() && historyMonth === now.getMonth()) {
+      historySelectedKey = localDayKey(now.getTime());
+    } else {
+      const maxDay = new Date(historyYear, historyMonth + 1, 0).getDate();
+      historySelectedKey = `${historyYear}-${pad2(historyMonth + 1)}-${pad2(Math.min(previousDay, maxDay))}`;
     }
-    const max = Math.max(1, ...days.map((day) => day.minutes));
-    const weekday = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-    els.weekRangeLabel.textContent = `${days[0].date.getMonth() + 1}.${days[0].date.getDate()} — ${days[6].date.getMonth() + 1}.${days[6].date.getDate()}`;
-    els.weekChart.innerHTML = days.map((day) => {
-      const height = day.minutes > 0 ? Math.max(10, Math.round(day.minutes / max * 100)) : 0;
-      return `<div class="bar-col ${day.isToday ? 'is-today' : ''}" title="${day.date.getMonth() + 1} 月 ${day.date.getDate()} 日：${day.minutes} 分钟">
-        <span class="bar-value">${day.minutes > 0 ? day.minutes : ''}</span>
-        <div class="bar-track"><div class="bar ${day.minutes === 0 ? 'is-empty' : ''} ${day.isToday ? 'is-today' : ''}" style="height:${day.minutes > 0 ? height + '%' : '4px'}"></div></div>
-        <span class="bar-label">${day.isToday ? '今天' : weekday[day.date.getDay()]}</span>
-      </div>`;
-    }).join('');
-    const recent = state.sessions.slice().sort((a, b) => b.endedAt - a.endedAt).slice(0, 14);
-    if (!recent.length) {
-      els.recentList.innerHTML = '<div class="empty-history">还没有专注记录。<br>第一轮，从今天开始。</div>';
-      return;
-    }
-    els.recentList.innerHTML = recent.map((session) => {
-      const d = new Date(session.endedAt);
-      const dateLabel = `${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-      return `<div class="recent-item">
-        <span class="recent-leaf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-8 0-13 3.2-13 9a4.7 4.7 0 0 0 4.8 4.8C16 18.8 19 13 19 5Z"/><path d="M5 20c2.6-4.8 6.2-8.1 10.5-10.5"/></svg></span>
-        <div class="recent-info"><div class="recent-task">${escapeHtml(session.task)}</div><div class="recent-meta">${dateLabel} · ${session.completed ? '完整坐满' : '提前收尾，也记下了'}</div></div>
-        <span class="recent-duration ${session.completed ? '' : 'is-early'}">${escapeHtml(formatDurationShort(session.focusedSec))}</span>
-      </div>`;
-    }).join('');
+    renderHistory();
   }
 
   /* ---------- 弹窗辅助 ---------- */
@@ -1770,9 +1879,21 @@
     });
 
     els.settingsBtn.addEventListener('click', openSettings);
-    els.todayPill.addEventListener('click', () => {
+    els.todayPill.addEventListener('click', openStudyHistory);
+    els.historyPrevMonth.addEventListener('click', () => shiftHistoryMonth(-1));
+    els.historyNextMonth.addEventListener('click', () => shiftHistoryMonth(1));
+    els.historyTodayBtn.addEventListener('click', () => {
+      openStudyHistory();
+      const todayCell = Array.from(els.historyCalendar.children).find((cell) => cell.dataset.day === historySelectedKey);
+      if (todayCell) todayCell.focus({ preventScroll: true });
+    });
+    els.historyCalendar.addEventListener('click', (event) => {
+      const cell = event.target.closest('.calendar-day[data-day]');
+      if (!cell || cell.disabled) return;
+      historySelectedKey = cell.dataset.day;
       renderHistory();
-      openDialog(els.historyDialog);
+      const next = Array.from(els.historyCalendar.children).find((item) => item.dataset.day === historySelectedKey);
+      if (next) next.focus({ preventScroll: true });
     });
     els.goalForm.addEventListener('submit', (event) => {
       event.preventDefault();

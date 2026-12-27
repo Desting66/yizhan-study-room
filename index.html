@@ -31,12 +31,12 @@
       </a>
 
       <div class="top-actions">
-        <button class="today-pill" id="todayPill" type="button" title="查看专注记录" aria-label="查看专注记录">
+        <button class="today-pill" id="todayPill" type="button" title="查看自习记录" aria-label="查看自习记录">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 21a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z"/>
-            <path d="M12 7.8v4.6l3 1.8"/>
+            <rect x="5" y="4" width="14" height="16.5" rx="3"/>
+            <path d="M9 4.2h6v3.1H9zM8.7 11h6.6M8.7 14.6h6.6M8.7 18h4.1"/>
           </svg>
-          <span>今日专注</span>
+          <span>自习记录</span>
           <strong id="todayTop">0</strong>
           <em>分钟</em>
         </button>
@@ -323,28 +323,50 @@
     </div>
   </dialog>
 
-  <!-- 专注足迹 -->
-  <dialog class="modal" id="historyDialog" aria-labelledby="historyTitle">
+  <!-- 自习记录 -->
+  <dialog class="modal history-dialog" id="historyDialog" aria-labelledby="historyTitle">
     <div class="modal-card history-card">
-      <button class="modal-close" type="button" data-close-dialog="historyDialog" aria-label="关闭专注记录">
+      <button class="modal-close" type="button" data-close-dialog="historyDialog" aria-label="关闭自习记录">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
       </button>
-      <p class="eyebrow"><span class="eyebrow-dot"></span>MY LITTLE FOOTPRINTS</p>
-      <h2 class="modal-title" id="historyTitle">坐过的每一会儿，都算数。</h2>
-      <p class="modal-sub">不用和别人比，只看看今天的自己走了多远。</p>
+      <p class="eyebrow"><span class="eyebrow-dot"></span>MY STUDY LOG</p>
+      <h2 class="modal-title" id="historyTitle">自习记录</h2>
+      <p class="modal-sub">每一会儿都算数。翻翻日历，看看你坐过的每一天。</p>
       <div class="history-summary">
         <div><span>累计专注</span><strong id="historyTotal">0<small>分钟</small></strong></div>
         <div><span>完整坐满</span><strong id="historyRounds">0<small>轮</small></strong></div>
         <div><span>最长连续</span><strong id="historyBestStreak">0<small>天</small></strong></div>
       </div>
-      <section class="week-section">
-        <div class="section-heading"><span>最近七天</span><em id="weekRangeLabel"></em></div>
-        <div class="week-chart" id="weekChart" aria-label="最近七天专注时长"></div>
-      </section>
-      <section class="recent-section">
-        <div class="section-heading"><span>最近的专注</span><em>最新在前</em></div>
-        <div class="recent-list" id="recentList"></div>
-      </section>
+      <div class="history-layout">
+        <section class="calendar-section" aria-labelledby="calendarTitle">
+          <div class="calendar-head">
+            <h3 id="calendarTitle">学习日历</h3>
+            <div class="calendar-controls">
+              <button type="button" class="calendar-nav-btn" id="historyPrevMonth" aria-label="上个月" title="上个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+              <strong id="historyMonthLabel" aria-live="polite">2026 年 12 月</strong>
+              <button type="button" class="calendar-nav-btn" id="historyNextMonth" aria-label="下个月" title="下个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+              <button type="button" class="calendar-today-btn" id="historyTodayBtn">回到今天</button>
+            </div>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="calendar-grid" id="historyCalendar" role="group" aria-label="学习记录日历"></div>
+          <div class="calendar-legend" aria-hidden="true"><span>少</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>多</span><em>颜色越深，那天坐得越久</em></div>
+        </section>
+        <aside class="day-detail" aria-labelledby="dayDetailHeading">
+          <div class="day-detail-head">
+            <div>
+              <span id="dayDetailDate">12 月 27 日 · 周日</span>
+              <h3 id="dayDetailHeading">今天的记录</h3>
+            </div>
+            <span class="day-today-badge" id="dayTodayBadge">今天</span>
+          </div>
+          <div class="day-detail-score">
+            <div><strong id="dayDetailMinutes">0</strong><small id="dayDetailUnit">分钟</small></div>
+            <p><span id="dayDetailCount">0 段自习</span><i></i><span id="dayDetailRounds">完整坐满 0 轮</span></p>
+          </div>
+          <div class="day-detail-list" id="dayDetailList"></div>
+        </aside>
+      </div>
     </div>
   </dialog>
 
