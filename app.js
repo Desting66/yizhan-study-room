@@ -53,7 +53,6 @@
     roomSvg: $('#roomSvg'),
     seatsLayer: null,
     roomStage: $('#roomStage'),
-    sidePanel: $('#sidePanel'),
     idleView: $('#idleView'),
     activeView: $('#activeView'),
     greetingTitle: $('#greetingTitle'),
@@ -756,9 +755,6 @@
     els.activeView.hidden = true;
     els.activeView.classList.remove('is-paused');
     delete els.activeView.dataset.kind;
-    // 待机时目标放在开始按钮和统计之间；专注时仍留在计时面板下方，随时可以打勾。
-    const statsBlock = els.idleView.querySelector('.mini-stats');
-    if (statsBlock) els.idleView.insertBefore(els.goalsSection, statsBlock);
     els.greetingTitle.childNodes[0].nodeValue = `${greetingWord()}，`;
     els.greetName.textContent = state.profile.name;
     paintDraft();
@@ -821,7 +817,6 @@
     if (!active) return;
     els.idleView.hidden = true;
     els.activeView.hidden = false;
-    if (els.goalsSection.parentElement !== els.sidePanel) els.sidePanel.appendChild(els.goalsSection);
     const isBreak = active.kind === 'break';
     els.activeView.dataset.kind = active.kind;
     els.activeView.classList.toggle('is-paused', !isBreak && active.status === 'paused');
